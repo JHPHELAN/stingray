@@ -71,17 +71,18 @@ Session rituals:
     ros2 launch articubot_one stingray.launch.py
     RoboClaw 2x7a V5c firmware 4.2.8
     Pololu 50:1 12V 64 CPR encoder = 3200 count/revolution
-    RIGHT-WHEEL SETSCREW is a recurring weak point: the setscrew clamping the right wheel to
-      the Pololu motor shaft has worked loose 2x (delocalized 2026-10-19, retightened 10-28).
-      When loose the wheel slips / does not drive (robot pivots AROUND the right wheel) BUT the
-      motor-shaft encoder still counts, so odometry LIES and any map built on it is garbage. Fix
-      with blue Loctite 242 (friction alone does not hold it); verify the wheel is seated flush
-      on the shaft flat. Re-verify odom truthful after any retighten.
-    UNDIAGNOSED "circling around the right wheel": a separate event aborted the first 11-01 run
-      (robot pivoted around the right wheel mid-drive). It was ASSUMED to be the setscrew, but the
-      wheels were later found TIGHT — so the setscrew was NOT the cause and no root cause was ever
-      found. Did NOT recur on the later 11-01 mapping run (odom truthful, map solved). Intermittent;
-      watch for it to return and diagnose then.
+    RIGHT WHEEL — intermittent "circling / pivoting around the right wheel": occasionally the
+      robot pivots around the right wheel mid-drive (aborted a run 2026-10-19 and the first
+      2026-11-01 run). A loose right-wheel SETSCREW (clamping the wheel to the Pololu shaft) was
+      the leading HYPOTHESIS but was CHECKED AND DISPROVEN — the setscrew / wheel was found TIGHT,
+      so it was never actually loose and never the cause. No root cause has ever been found; the
+      behavior resolved on its own and has NOT recurred on good runs (odom truthful, maps solved
+      11-01 and 11-05). Intermittent — watch for it and diagnose LIVE if it returns. As a precaution
+      the setscrew was Loctited with RED high-strength threadlocker (blue 242 was suggested but only red was on
+      hand, so red was used) and the wheel verified seated flush on the shaft flat
+      2026-10-28. STANDING WARNING (whatever the cause): if the right wheel ever slips while the
+      motor encoder keeps counting, odometry LIES and any map built on it is garbage — verify odom
+      truthful before trusting a map.
     LD19 LIDAR
     BNO085 IMU
       it is oriented orthogonal to the robot with x facing the front of the robot
@@ -116,10 +117,23 @@ Session rituals:
       delete_db_on_start:=false and localization:=false. It loads ~/.ros/rtabmap.db, adds a
       NEW session (new map id), and FUSES it to the old map via cross-session loop closures
       once the robot re-recognizes known space. Start each continue-run AT THE DOCK (most
-      loop-closed spot) and let it re-localize before driving into new area. Finalize = Ctrl-C
-      rtabmap to flush the SQLite db, THEN copy ~/.ros/rtabmap.db to a timestamped keeper
-      (~/rtabmap-final-YYYYMMDD-HHMMSS.db) before the next run. Proven 2026-11-05 (Study ->
-      hallway, 3 fused sessions, 708 WM nodes).
+      loop-closed spot) and CONFIRM it re-localized BEFORE moving — in a spare terminal run
+      `ros2 topic echo /rtabmap/info --field loop_closure_id` and WAIT until it prints a NONZERO
+      value (= a global loop closure onto the old map). If you drive before it locks, the new session floats in
+      OFFSET and you get DUPLICATED walls (ghosting) instead of fusion (seen 2026-11-15).
+      A skewed existing map will NOT passively "snap straight" on a re-run: the optimizer has
+      already converged, so it needs NEW constraints, and a re-run that fails to localize only
+      ADDS a ghost. A ONE-WAY venture into new space leaves that new area HINGED at the junction
+      (tied by only a few closures there) and free to pivot to a SKEWED angle — to pin a new
+      corridor's angle you must CLOSE A LOOP (drive out AND back, re-observing the junction from
+      the far side). There is nothing to fix OFFLINE when the defect is MISSING closures (not a
+      bad link) — databaseViewer cannot invent closures the data doesn't support. Finalize =
+      Ctrl-C rtabmap to flush the SQLite db, THEN copy ~/.ros/rtabmap.db to a timestamped keeper
+      (~/rtabmap-final-YYYYMMDD-HHMMSS.db) before the next run. UNDO a bad continue-session: stop
+      rtabmap and overwrite ~/.ros/rtabmap.db with a known-good keeper (cp) — the bad session is
+      already written to LTM during the run, so Ctrl-C-vs-kill is irrelevant; the keeper restore
+      is what discards it (done 2026-11-15, restored byte-identical to the 215835 keeper). Proven
+      2026-11-05 (Study -> hallway, 3 fused sessions, 708 WM nodes).
     RTAB-Map loop-closure logging: ACCEPTED closures log at INFO ("Loop closure detected!
       With id=N") and are SUPPRESSED at the Pi console's WARN level; only REJECTIONS (WARN,
       "Loop closure a->b rejected!") show in the terminal. So an empty "closure" search in the
