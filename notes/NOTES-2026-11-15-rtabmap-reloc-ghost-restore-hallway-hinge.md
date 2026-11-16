@@ -119,6 +119,10 @@ time; closures appeared infrequently while inching/turning, which is normal). Re
   - KEPT this time (vs. the discarded ghost run): snapshotted ~/rtabmap-final-20261115-174307.db
     (1.13 GB, integrity ok) = NEW BEST MAP, supersedes the 11-05 keeper. Live ~/.ros/rtabmap.db
     left in place for the next continue.
+  - Exported a PNG of this map: /home/ubuntu/rtabmap-final-20261115-174307.png (native 399x169)
+    plus /home/ubuntu/rtabmap-final-20261115-174307_4x.png (upscaled view), and the grid
+    /home/ubuntu/rtabmap-final-20261115-174307.pgm + .yaml. Standard "export a map PNG" recipe
+    (rtabmap-export --map, then ImageMagick convert .pgm -> .png) added to context.txt.
 
 ## Finding 5 — shutdown: launch's 5 s SIGINT->SIGTERM timeout is too short for a big db (save still OK)
 On Ctrl-C, rtabmap logged "Saving database..." + "2D occupancy grid map saved" but took >5 s, so

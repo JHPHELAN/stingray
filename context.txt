@@ -154,6 +154,16 @@ Session rituals:
       trajectory with loop-closure links; the default two-image screen shows a node pair with
       yellow feature keypoints = what gets matched to close loops). rtabmap_viz = LIVE viewer,
       run on LinuxBox in the /rtabmap namespace while the Pi's rtabmap node runs.
+    RTAB-Map export a 2D map image (PNG) from a saved db (no GUI needed):
+      1) rtabmap-export --map --output <name> --output_dir /home/ubuntu /home/ubuntu/<db>.db
+         (runs a full global optimization, then writes /home/ubuntu/<name>.pgm + <name>.yaml =
+         ROS map_server occupancy grid; white=free, black=occupied, gray=unknown; the .yaml has
+         the 0.05 m/cell resolution + origin). rtabmap-export does NOT emit PNG itself.
+      2) convert /home/ubuntu/<name>.pgm /home/ubuntu/<name>.png   (ImageMagick; this .pgm->.png
+         step is how the keeper PNGs are made). Add `-filter point -resize 400%` for a crisp
+         upscaled view (nearest-neighbor keeps the pixels sharp). View on the Pi via NoMachine with
+         `xdg-open <full-path.png>`, or FileZilla-pull to Windows. Proven 2026-11-15 on
+         /home/ubuntu/rtabmap-final-20261115-174307.db (399x169 grid, ~20 x 8.5 m).
   LinuxBox the laptop
     Ubuntu 24.04
     ROS2 jazzy
