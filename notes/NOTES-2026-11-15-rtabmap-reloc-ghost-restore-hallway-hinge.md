@@ -101,6 +101,34 @@ the map-3<->study closure counts should rise well above the current ~8 global / 
   ~/rtabmap-fixtest.db  = scratch copy opened in databaseViewer (delete anytime).
   Live ~/.ros/rtabmap.db = restored 708-WM keeper, UNTOUCHED, ready for the next continue.
 
+## OUTCOME (same session) — the CORRECTIVE DRIVE WORKED, hallway squared up and KEPT
+User then ran the corrective drive from the dock exactly as planned (re-localized at the dock
+first, then slow wall-hugging drive out the hallway and BACK, turning only a few degrees at a
+time; closures appeared infrequently while inching/turning, which is normal). Result:
+  - Hallway geometry SQUARED UP (the skew/hinge is gone). Front west/north walls still a little
+    THICK = expected far-end residual (least-constrained point, where the robot turned).
+  - New session landed as map 4 (547 WM nodes). WM 708 -> 1255, LTM 2073 -> 4129,
+    GlobalClosure 226 -> 260, LocalSpaceClosure 227 -> 328. Maps 5/5 [0(298),1(1),2(175),3(234),4(547)].
+  - THE FIX, quantified (Link table): the old hallway (map 3) was tied to the house by only ~8
+    global + 0 local-space cross-session closures (one hinge at the junction). The corrective
+    session (map 4) added to that same hallway 28 global + 68 local-space closures ALONG its
+    length, and anchored itself in the study (map4<->map2: 20 global/36 local; map4<->map0:
+    6 global/30 local). So the hallway is now cross-braced, not hinged. This is the mechanism of
+    the straighten: close a loop back to the dense dock/study and the new session's closures
+    redistribute the corridor error.
+  - KEPT this time (vs. the discarded ghost run): snapshotted ~/rtabmap-final-20261115-174307.db
+    (1.13 GB, integrity ok) = NEW BEST MAP, supersedes the 11-05 keeper. Live ~/.ros/rtabmap.db
+    left in place for the next continue.
+
+## Finding 5 — shutdown: launch's 5 s SIGINT->SIGTERM timeout is too short for a big db (save still OK)
+On Ctrl-C, rtabmap logged "Saving database..." + "2D occupancy grid map saved" but took >5 s, so
+launch escalated SIGINT->SIGTERM ("failed to terminate... escalating", process died exit -15).
+This is NOT corruption: SQLite commits are atomic, and verification after showed integrity_check
+= ok, no -wal/-shm sidecars, and the full map 4 session present. Lesson: after a SIGTERM-escalated
+finalize, VERIFY before trusting the db (sqlite3 integrity_check + rtabmap-info "Maps in graph")
+— then snapshot the keeper. (Optional future nicety: Ctrl-C the rtabmap node directly, or raise the
+launch SIGINT timeout, to avoid the scary-looking escalation.)
+
 ## Parked (carry)
 - Right-wheel "circling": intermittent, NOT the setscrew (never loose), never root-caused, resolved
   on its own; did not recur this session. Diagnose LIVE if it returns.

@@ -133,7 +133,15 @@ Session rituals:
       rtabmap and overwrite ~/.ros/rtabmap.db with a known-good keeper (cp) — the bad session is
       already written to LTM during the run, so Ctrl-C-vs-kill is irrelevant; the keeper restore
       is what discards it (done 2026-11-15, restored byte-identical to the 215835 keeper). Proven
-      2026-11-05 (Study -> hallway, 3 fused sessions, 708 WM nodes).
+      2026-11-05 (Study -> hallway, 3 fused sessions, 708 WM nodes). CORRECTIVE close-a-loop drive
+      PROVEN 2026-11-15: a thinly-tied, SKEWED hallway (only ~8 cross-session closures, all at the
+      junction = a hinge) was STRAIGHTENED by one dock->hallway-far-end->dock loop drive, slow and
+      wall-hugging. The new session added ~28 global + ~68 local-space closures ALONG the old
+      hallway and anchored itself in the study (geometry squared up; WM 708->1255; keeper
+      rtabmap-final-20261115-174307.db). FINALIZE caveat: launch's default 5 s SIGINT->SIGTERM
+      timeout is too short to save a large (>1 GB) db, so you'll see "failed to terminate...
+      escalating to SIGTERM" -- the save still COMPLETES (SQLite commits are atomic); VERIFY after
+      with sqlite3 integrity_check + rtabmap-info "Maps in graph" before trusting/keeping.
     RTAB-Map loop-closure logging: ACCEPTED closures log at INFO ("Loop closure detected!
       With id=N") and are SUPPRESSED at the Pi console's WARN level; only REJECTIONS (WARN,
       "Loop closure a->b rejected!") show in the terminal. So an empty "closure" search in the
