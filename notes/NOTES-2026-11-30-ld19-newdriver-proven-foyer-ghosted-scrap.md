@@ -15,13 +15,19 @@ free-space streaks; the candidate export also has a wholly DISCONNECTED island f
 Artifacts (Windows, maps/): foyer-candidate-20261130.png (20:55), foyer-v2-20261130.png (21:31).
 
 What actually happened (CORRECTED record, from the user): the run began with STANDING scans at
-the dock plus some twisting back/forth, and that was interpreted IN-SESSION as the run having
-closed its loop. The subsequent DRIVE contributed NOTHING to the map — it only messed it up
-(offset duplicated walls + a disconnected island). LESSON: standing at the dock and twisting in
-place is NOT a closed loop and is NOT sufficient evidence the session has fused — a loop means
-DRIVING out through known space and back. The ghosting signature is the same floating/offset one
-seen 2026-11-15, but the root cause of why the drive landed offset was NOT nailed down (transcript
-lost); do not assume driver fault, and do not assume the dock-twist "lock" was real.
+the dock plus some twisting back/forth, which CONFIRMED a localization lock — the dock origin was
+confirmed. The subsequent DRIVE then FAILED TO CONTRIBUTE to the map — it only messed it up
+(offset duplicated walls + a disconnected island). So this is NOT the drove-before-locking
+failure: the lock was confirmed and the drive STILL ghosted. Root cause UNKNOWN (transcript lost).
+
+Hypotheses to test NEXT TIME (not conclusions):
+  a) No closures ALONG the drive — lock at the dock only pins the start; if the drive picks up
+     zero closures en route (new space, one-way), it floats on odometry alone. Watch
+     `ros2 topic echo /rtabmap/info --field loop_closure_id` DURING the drive, not just at the dock.
+  b) Scans degraded IN MOTION — the new LD19 driver stood up fine for static/twisting scans, but
+     scan timestamping/deskew under translation is exactly where a lidar driver smears. Compare a
+     slow straight hallway pass vs standing scans in the new map before trusting a long drive.
+  c) Odometry lied during the drive (standing right-wheel warning in context.txt).
 
 DECISION (user): SCRAP this map/session. No offline rescue attempt — nothing to fix offline when
 the defect is missing closures.

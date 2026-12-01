@@ -144,10 +144,12 @@ Session rituals:
       escalating to SIGTERM" -- the save still COMPLETES (SQLite commits are atomic); VERIFY after
       with sqlite3 integrity_check + rtabmap-info "Maps in graph" before trusting/keeping.
       CURRENT STATE (2026-11-30): the foyer continue-run GHOSTED (offset duplicated walls) and was
-      SCRAPPED — the live ~/.ros/rtabmap.db is presumed POLLUTED. The run started with standing
-      scans at the dock + twisting back/forth, read in-session as a closed loop; the subsequent
-      drive contributed nothing and only ghosted. LESSON: in-place dock twisting is NOT a closed
-      loop and not proof of fusion — a loop = DRIVE out through known space and back. Before the
+      SCRAPPED — the live ~/.ros/rtabmap.db is presumed POLLUTED. Standing scans + twisting at the
+      dock CONFIRMED a localization lock (dock origin confirmed), yet the subsequent drive FAILED
+      to contribute and only ghosted — so a dock lock alone does NOT guarantee the drive fuses.
+      Root cause unknown; next-time checks: watch loop_closure_id DURING the drive (not just at
+      the dock), verify the new LD19 driver's scans stay clean IN MOTION (timestamps/deskew —
+      static scans proved fine), and verify odom truthful (right-wheel warning above). Before the
       next continue-run, RESTORE the last good keeper:
       cp ~/rtabmap-final-20261115-174307.db ~/.ros/rtabmap.db   (then redo the foyer: start at the
       dock, wait for nonzero loop_closure_id, drive a closed loop). See NOTES-2026-11-30-*.md.
