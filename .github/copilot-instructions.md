@@ -37,6 +37,9 @@ so `context.txt` and this file are directly readable; read them first.
   Push to the correct repo/branch (notes -> JHPHELAN/stingray `main`; robot code ->
   JHPHELAN/articubot_one `exploration`). Session-state copies are DRAFTS only — if a note
   isn't pushed here, the next session can't see it (this is what broke 2026-10-11..10-16).
+- **During the session = commit notes INCREMENTALLY**: append each finding/decision to the
+  day's note AS IT LANDS and git-commit locally as a crash guard (push at shutdown). An
+  unintended window close on 2026-11-30 lost a whole session's transcript; never again.
 
 ## Working style (user preference)
 
