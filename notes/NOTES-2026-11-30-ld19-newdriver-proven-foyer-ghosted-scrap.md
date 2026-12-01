@@ -47,6 +47,32 @@ We got caught out: the window closed with nothing written down. From now on, wri
 session note INCREMENTALLY as findings land (local commits are fine as crash guards; push at
 session end), instead of one big write-up at the end.
 
+## NEXT SESSION START (self-contained)
+0) Pi — confirm nothing stale, then restore the last good keeper over the polluted live db:
+   pgrep -af 'roboclaw_driver_node|ldlidar_ros2_node|bno08x_driver|ekf_node|stingray.launch.py|component_container_mt|rtabmap' || true
+   cp ~/rtabmap-final-20261115-174307.db ~/.ros/rtabmap.db
+   ls -l ~/.ros/rtabmap.db     # expect ~1.13 GB
+1) T1 (Pi): ros2 launch articubot_one stingray.hardware.launch.py   (uses Sergei's NEW LD19 driver)
+2) T2 (Pi): ros2 launch articubot_one rtabmap.launch.py \
+     rgb_topic:=/oak/rgb/image_rect depth_topic:=/oak/stereo/image_raw \
+     camera_info_topic:=/oak/rgb/camera_info odom_topic:=/odometry/local \
+     frame_id:=base_link approx_sync:=true qos:=2 localization:=false \
+     delete_db_on_start:=false publish_tf_map:=true subscribe_scan:=true scan_topic:=/scan \
+     rtabmap_args:="--RGBD/NeighborLinkRefining true --RGBD/ProximityBySpace true \
+     --Reg/Strategy 0 --Grid/FromDepth false --Grid/3D false --Grid/RayTracing true \
+     --Optimizer/Strategy 1"
+3) T3 (Pi): ros2 topic echo /rtabmap/info --field loop_closure_id
+   Wait at the dock for NONZERO. Then keep this terminal visible and watch it DURING the whole
+   drive — if closures go silent for a long stretch while moving, that is hypothesis (a) playing out.
+4) Drive the foyer SLOW, wall-hugging, as a CLOSED LOOP (out AND back to the dock). Before
+   committing to the foyer, consider one slow straight known-hallway pass to check hypothesis (b)
+   (new driver scan quality in motion).
+5) Finalize: Ctrl-C rtabmap (ignore the SIGTERM escalation on a big db), verify
+   (sqlite3 integrity_check + rtabmap-info), then snapshot ~/.ros/rtabmap.db to a new
+   ~/rtabmap-final-YYYYMMDD-HHMMSS.db keeper ONLY if it looks good; otherwise re-restore the
+   11-15 keeper.
+Also pending: move the old LD19 driver code into Obsolete and note where it landed.
+
 ## Standing context
 - No urgent navigation needs; current goal is IMPROVING the house map using RTAB-Map.
 
