@@ -83,7 +83,8 @@ Session rituals:
       2026-10-28. STANDING WARNING (whatever the cause): if the right wheel ever slips while the
       motor encoder keeps counting, odometry LIES and any map built on it is garbage — verify odom
       truthful before trusting a map.
-    LD19 LIDAR
+    LD19 LIDAR: Sergei's UPDATED driver PROVEN working 2026-11-30 — use it going forward; the
+      old driver code is to be dumped into Obsolete (move still PENDING). See NOTES-2026-11-30-*.md.
     BNO085 IMU
       it is oriented orthogonal to the robot with x facing the front of the robot
     OAK-D depthcamera (mounted FLAT to the chassis front plate, no tilt; modeled in the URDF
@@ -142,6 +143,11 @@ Session rituals:
       timeout is too short to save a large (>1 GB) db, so you'll see "failed to terminate...
       escalating to SIGTERM" -- the save still COMPLETES (SQLite commits are atomic); VERIFY after
       with sqlite3 integrity_check + rtabmap-info "Maps in graph" before trusting/keeping.
+      CURRENT STATE (2026-11-30): the foyer continue-run GHOSTED (offset duplicated walls, the
+      drove-before-localizing signature) and was SCRAPPED — the live ~/.ros/rtabmap.db is presumed
+      POLLUTED. Before the next continue-run, RESTORE the last good keeper:
+      cp ~/rtabmap-final-20261115-174307.db ~/.ros/rtabmap.db   (then redo the foyer: start at the
+      dock, wait for nonzero loop_closure_id, drive a closed loop). See NOTES-2026-11-30-*.md.
     RTAB-Map loop-closure logging: ACCEPTED closures log at INFO ("Loop closure detected!
       With id=N") and are SUPPRESSED at the Pi console's WARN level; only REJECTIONS (WARN,
       "Loop closure a->b rejected!") show in the terminal. So an empty "closure" search in the
