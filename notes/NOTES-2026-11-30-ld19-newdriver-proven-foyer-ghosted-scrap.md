@@ -14,10 +14,14 @@ ragged walls with OFFSET DUPLICATION (parallel wall copies ~0.3–0.7 m apart) a
 free-space streaks; the candidate export also has a wholly DISCONNECTED island fragment.
 Artifacts (Windows, maps/): foyer-candidate-20261130.png (20:55), foyer-v2-20261130.png (21:31).
 
-Diagnosis (post-hoc): this is the KNOWN floating-session failure signature, not a driver fault —
-per context.txt, a continue-run that moves before re-localization locks (loop_closure_id still 0)
-lands in OFFSET and paints duplicated walls instead of fusing (same signature as the discarded
-2026-11-15 ghost run). The disconnected island = scans that never tied into the graph at all.
+What actually happened (CORRECTED record, from the user): the run began with STANDING scans at
+the dock plus some twisting back/forth, and that was interpreted IN-SESSION as the run having
+closed its loop. The subsequent DRIVE contributed NOTHING to the map — it only messed it up
+(offset duplicated walls + a disconnected island). LESSON: standing at the dock and twisting in
+place is NOT a closed loop and is NOT sufficient evidence the session has fused — a loop means
+DRIVING out through known space and back. The ghosting signature is the same floating/offset one
+seen 2026-11-15, but the root cause of why the drive landed offset was NOT nailed down (transcript
+lost); do not assume driver fault, and do not assume the dock-twist "lock" was real.
 
 DECISION (user): SCRAP this map/session. No offline rescue attempt — nothing to fix offline when
 the defect is missing closures.
