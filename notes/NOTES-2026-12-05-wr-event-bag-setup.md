@@ -133,4 +133,49 @@ Raw rejection log preserved from the T2 console (T3 bags were NOT yet running at
    pass first to check new-driver scan quality in motion (hypothesis b).
 6) Finalize: Ctrl-C rtabmap, verify (sqlite3 integrity_check + rtabmap-info), snapshot a new
    keeper ONLY if good; else re-restore the 11-15 keeper.
-Also still pending: move old LD19 driver code to Obsolete; push articubot_one commit 4965735.
+## OUTCOME (post-reboot third attempt) — NO FUSION IN MOTION; session SCRAPPED; full bag captured
+Third attempt after battery swap/reboot: keeper restored, T1 verified healthy end to end
+(scan 9.9 / odom 30 / imu 50 / EKF 20 / OAK rgb 5 / OAK depth 5 Hz), T2 with
+--RGBD/OptimizeMaxError 20.0, T3 bags + T4 watch running, drive = study circuit + hall peek.
+- AT THE DOCK (standing/twisting "honeybee dance"): closures DO fire — 2 rejections seen,
+  at least one ACCEPTED (the skewed live scan SNAPPED onto the map walls and stayed).
+- IN MOTION: ZERO closures the entire drive — global AND proximity (background logger on
+  /rtabmap/info caught nothing; logger itself verified alive and correct). On 11-15 the SAME
+  territory produced ~96 closures while driving with the OLD lidar driver.
+- Occupancy grid came out RAGGED with phantom areas outside the building (grid is scan-built:
+  Grid/FromDepth false). Not offset-ghosted — just low quality, unfused.
+- VERDICT: hypothesis (b) PROMOTED TO PRIME SUSPECT — the new LD19 driver's scans degrade in
+  motion (timestamping/deskew), killing scan proximity closures and dirtying the grid, with the
+  OptimizeMaxError veto (d) as the compounding factor that also ran on 11-30. Camera unchanged
+  since 11-15, so motion-degraded scans are the main delta. NOT yet proven — see offline plan.
+- Session map SCRAPPED; live db keeper-restored (integrity ok, 1.13 GB).
+
+## KEEPER EVIDENCE — /home/ubuntu/bag_files/main_20261205-113701 (118 MB, 14.5 min)
+Complete record of the failed drive: /scan 8607 msgs (9.9 Hz, no starvation), /imu/data 43k,
+/diff_cont/odom 26k, /odometry/local 17k, /diff_cont/cmd_vel, /tf(+static), /rtabmap/info 784
+(the zero-closure evidence), /rosout 1025 (incl. the 2 dock rejections), 86 camera stills
+(1/10 s — motion-blur check). events_20261205-113701 is EMPTY — nobody fired /event_bag/save
+(ritual fix: ALWAYS fire a save before stopping; it costs ~nothing). closure_watch.log (empty
+= the finding) kept alongside.
+
+## >>> NEXT SESSION <<< — offline driver trial, NO robot needed at first
+1. Replay the main bag and judge scan quality in motion: play /scan + /tf + odom into rviz
+   (or plot scan point clouds in odom frame during straight segments) — smeared/rotated walls
+   while translating = driver deskew/timestamp bug CONFIRMED. Compare standing vs moving spans.
+2. Check the 86 stills for motion blur (rules the camera in/out of the no-visual-closures part).
+3. Read the 2 rejection WARNs out of /rosout in the bag (what type were they?).
+4. If driver convicted: diff Sergei's new driver's scan timestamping vs the old driver; fix or
+   revert to old driver (code still present? it was to be moved to Obsolete — NOT yet moved),
+   then re-drive the study test with the SAME instrumentation to confirm closures return.
+5. ALSO pending decisions: the OptimizeMaxError question for this db (edge 1323->1326 claims
+   stddev 0.001 and blocks everything at default 3.0 — consider sqlite surgery to inflate that
+   edge's covariance, or keep 20.0); upstream the camera_stills fix to Mike (fork+PR, like
+   roboclaw PR #4); report the LD19 beam-drop + (if confirmed) deskew findings to Sergei.
+6. Uncommitted local fixes to carry: ldlidar_sl_ros2 demo.cpp tolerance 5->30 (in Sergei's
+   repo clone); wr_event_bag camera_stills.py STRING_ARRAY declare (in Mike's repo clone).
+
+## Commits this session (stingray main)
+Incremental crash-guard commits throughout (new ritual, first full use — it already paid off
+across a VSCode-crash + battery-swap reboot mid-session). Robot code: stingray_bags.launch.py
+committed on articubot_one exploration (+ /imu/data fix); LD19 driver-switch commit 4965735
+still pending push from a prior session.

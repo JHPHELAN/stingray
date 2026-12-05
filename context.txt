@@ -83,8 +83,15 @@ Session rituals:
       2026-10-28. STANDING WARNING (whatever the cause): if the right wheel ever slips while the
       motor encoder keeps counting, odometry LIES and any map built on it is garbage — verify odom
       truthful before trusting a map.
-    LD19 LIDAR: Sergei's UPDATED driver PROVEN working 2026-11-30 — use it going forward; the
-      old driver code is to be dumped into Obsolete (move still PENDING). See NOTES-2026-11-30-*.md.
+    LD19 LIDAR: Sergei's UPDATED driver (slgrobotics/ldlidar_sl_ros2) in use since 2026-11-30;
+      old driver code is to be dumped into Obsolete (move still PENDING). TWO 12-05 findings:
+      (1) FIXED locally (uncommitted): the driver's constant-beam-count filter locked its average
+      in the first ~2 s and silently DROPPED every revolution differing by >=5 points (motor
+      warm-up drift to 506 vs locked 501 = /scan published NOTHING; only a beam-count WARN).
+      demo.cpp tolerance widened <5 -> <30. If /scan is silent but the node is up, check for
+      "LIDAR beam count" WARNs first. (2) UNPROVEN SUSPECT: scans may degrade IN MOTION
+      (timestamp/deskew) — zero closures + ragged grid while driving on 12-05 vs ~96 closures on
+      the same route 11-15 with the old driver. See NOTES-2026-12-05-*.md offline-trial plan.
     BNO085 IMU
       it is oriented orthogonal to the robot with x facing the front of the robot
     OAK-D depthcamera (mounted FLAT to the chassis front plate, no tilt; modeled in the URDF
@@ -143,16 +150,24 @@ Session rituals:
       timeout is too short to save a large (>1 GB) db, so you'll see "failed to terminate...
       escalating to SIGTERM" -- the save still COMPLETES (SQLite commits are atomic); VERIFY after
       with sqlite3 integrity_check + rtabmap-info "Maps in graph" before trusting/keeping.
-      CURRENT STATE (2026-11-30): the foyer continue-run GHOSTED (offset duplicated walls) and was
-      SCRAPPED — the live ~/.ros/rtabmap.db is presumed POLLUTED. Standing scans + twisting at the
-      dock CONFIRMED a localization lock (dock origin confirmed), yet the subsequent drive FAILED
-      to contribute and only ghosted — so a dock lock alone does NOT guarantee the drive fuses.
-      Root cause unknown; next-time checks: watch loop_closure_id DURING the drive (not just at
-      the dock), verify the new LD19 driver's scans stay clean IN MOTION (timestamps/deskew —
-      static scans proved fine), and verify odom truthful (right-wheel warning above). Before the
-      next continue-run, RESTORE the last good keeper:
-      cp ~/rtabmap-final-20261115-174307.db ~/.ros/rtabmap.db   (then redo the foyer: start at the
-      dock, wait for nonzero loop_closure_id, drive a closed loop). See NOTES-2026-11-30-*.md.
+      CURRENT STATE (updated 2026-12-05, supersedes the 11-30 block): the 11-30 "root cause
+      unknown" is now TWO identified mechanisms, both reproduced on instruments 12-05:
+      (1) OptimizeMaxError VETO: on THIS keeper db, ANY fresh closure's trial optimization
+      strains old edge 1323->1326 (the 11-15 spur; a neighbor link claiming stddev 0.001 m) by a
+      constant ~4.28 m = error ratio ~17.5, so at the default RGBD/OptimizeMaxError 3.0 EVERY
+      detected closure is rejected (WARN storm, easy to miss) — no continue-run can ever fuse.
+      Workaround: add --RGBD/OptimizeMaxError 20.0 to rtabmap_args. Candidate real fix: inflate
+      that edge's covariance in the db (sqlite surgery) — undecided.
+      (2) NO CLOSURES IN MOTION with the new LD19 driver (see LD19 entry above): even with the
+      veto lifted, 12-05 got dock closures only (standing/twisting) and ZERO global+proximity
+      closures while driving known territory, + a ragged scan-built grid. Unresolved, prime
+      suspect = scan quality in motion. Offline trial plan + full drive bag:
+      /home/ubuntu/bag_files/main_20261205-113701 (see NOTES-2026-12-05-*.md).
+      Live ~/.ros/rtabmap.db was keeper-restored (integrity ok) at 12-05 session end = CLEAN.
+      Lock-watch lesson: accepted PROXIMITY closures show in proximity_detection_id, NOT
+      loop_closure_id — watch BOTH; the geometric confirmation (live scan snapping onto the map
+      walls in rviz) is the strongest lock signal. A dock lock alone does NOT guarantee the
+      drive fuses — watch closures DURING the drive.
     RTAB-Map loop-closure logging: ACCEPTED closures log at INFO ("Loop closure detected!
       With id=N") and are SUPPRESSED at the Pi console's WARN level; only REJECTIONS (WARN,
       "Loop closure a->b rejected!") show in the terminal. So an empty "closure" search in the
@@ -175,6 +190,21 @@ Session rituals:
          upscaled view (nearest-neighbor keeps the pixels sharp). View on the Pi via NoMachine with
          `xdg-open <full-path.png>`, or FileZilla-pull to Windows. Proven 2026-11-15 on
          /home/ubuntu/rtabmap-final-20261115-174307.db (399x169 grid, ~20 x 8.5 m).
+    Recording stack (added 2026-12-05, Mike Wimble's wr_event_bag + wrapper):
+      ros2 launch articubot_one stingray_bags.launch.py   (run alongside the robot stack)
+      = MAIN bag (continuous small topics: tf, scan, imu/data, odoms, cmd_vel, /rtabmap/info,
+      /rosout, 1-per-10s camera stills) + EVENT RING (OAK rgb/depth in RAM, written only ~15 s
+      around an event). Output /home/ubuntu/bag_files/{main,events}_<stamp>.
+      Manual event: ros2 service call /event_bag/save std_srvs/srv/Trigger — fire it whenever
+      something looks wrong AND always once before stopping (an un-fired ring saves NOTHING).
+      Packages: /home/ubuntu/robot_ws/src/wr_event_bag (Mike's; camera_stills STRING_ARRAY declare
+      fixed locally 12-05, PR to Mike pending). NOTE: full-stack IMU topic is /imu/data (bare
+      /imu exists only in the isolated-driver preflight).
+    AI sessions on the Pi (Claude/Copilot): the agent's command shells CANNOT see live DDS
+      topics (daemon-backed `ros2 topic info`/`node list` work; live `hz/echo` hear nothing even
+      with RMW+CYCLONEDDS_URI set). WORKAROUND: have the agent run live-topic commands via
+      `ssh ubuntu@192.168.68.66 '...'` (Pi to itself, key authorized, .bashrc has no interactive
+      guard so remote commands get the full ROS env). Verified 2026-12-05.
   LinuxBox the laptop
     Ubuntu 24.04
     ROS2 jazzy
