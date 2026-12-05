@@ -105,6 +105,21 @@ this session; risk accepted because of the keeper + export-PNG inspect-before-ke
 First rejection of the day was ratio 3.24 / 0.79 m on the same edge; it grew to a stable 17.5.
 Raw rejection log preserved from the T2 console (T3 bags were NOT yet running at the time).
 
+### Finding D — bag launch topic correction + UNRESOLVED second-attempt state (pre-reboot)
+- /imu does NOT exist in the full stack: the BNO085 publishes /imu/data (~50 Hz; bare /imu in
+  context.txt preflight applies only to the isolated-driver test). Fixed stingray_bags.launch.py
+  main-bag list /imu -> /imu/data, rebuilt. Verified rates: /scan 9.9 Hz, /diff_cont/odom 30 Hz,
+  /imu/data 50 Hz, /odometry/local 20 Hz.
+- Driver acquitted of the Rviz "askew scan": ToLaserscanMessagePublish bins each point by its
+  OWN measured angle (no uniform-spread assumption), so revolution trimming cannot rotate scans.
+- SECOND continue-attempt (keeper restored, T2 relaunched with --RGBD/OptimizeMaxError 20.0):
+  NO rejection storm, "local map=1256" (connected), BUT loop_closure_id stayed 0 (27/27 zeros)
+  AND no detections were even attempted (no WARNs at all) — opposite failure of the morning run
+  (detections every ~1 s, all vetoed). Scan visibly NOT matching the map in Rviz at the dock.
+  UNRESOLVED: was checking OAK stream rates when the robot battery died.
+- Session interrupted by battery swap + Pi reboot at the dock. Restart from scratch; live db to
+  be keeper-restored AGAIN (it holds the aborted session and a mid-write power cut).
+
 ## NEXT — the foyer redo (unchanged plan from the 11-30 note, now with recording)
 0) Restore keeper over polluted live db:
    cp ~/rtabmap-final-20261115-174307.db ~/.ros/rtabmap.db   (expect ~1.13 GB)
