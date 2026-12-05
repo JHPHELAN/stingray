@@ -89,9 +89,11 @@ Session rituals:
       in the first ~2 s and silently DROPPED every revolution differing by >=5 points (motor
       warm-up drift to 506 vs locked 501 = /scan published NOTHING; only a beam-count WARN).
       demo.cpp tolerance widened <5 -> <30. If /scan is silent but the node is up, check for
-      "LIDAR beam count" WARNs first. (2) UNPROVEN SUSPECT: scans may degrade IN MOTION
-      (timestamp/deskew) — zero closures + ragged grid while driving on 12-05 vs ~96 closures on
-      the same route 11-15 with the old driver. See NOTES-2026-12-05-*.md offline-trial plan.
+      "LIDAR beam count" WARNs first. (2) IN MOTION (resolved 12-05 from a bag): scans are FINE
+      driving straight (94% scan-match success) but FAIL ~half the time when TURNING fast
+      (0.45 rad/s). Not a regression: BOTH the old and new drivers stamp each scan at publish
+      (end of the 0.1 s revolution), so turn-speed smear ~ rate x 0.1 s. Remedy = turn slowly
+      while mapping (joystick, see LinuxBox). Earlier "zero closures in motion" claim was wrong.
     BNO085 IMU
       it is oriented orthogonal to the robot with x facing the front of the robot
     OAK-D depthcamera (mounted FLAT to the chassis front plate, no tilt; modeled in the URDF
@@ -150,24 +152,27 @@ Session rituals:
       timeout is too short to save a large (>1 GB) db, so you'll see "failed to terminate...
       escalating to SIGTERM" -- the save still COMPLETES (SQLite commits are atomic); VERIFY after
       with sqlite3 integrity_check + rtabmap-info "Maps in graph" before trusting/keeping.
-      CURRENT STATE (updated 2026-12-05, supersedes the 11-30 block): the 11-30 "root cause
-      unknown" is now TWO identified mechanisms, both reproduced on instruments 12-05:
-      (1) OptimizeMaxError VETO: on THIS keeper db, ANY fresh closure's trial optimization
-      strains old edge 1323->1326 (the 11-15 spur; a neighbor link claiming stddev 0.001 m) by a
-      constant ~4.28 m = error ratio ~17.5, so at the default RGBD/OptimizeMaxError 3.0 EVERY
-      detected closure is rejected (WARN storm, easy to miss) — no continue-run can ever fuse.
-      Workaround: add --RGBD/OptimizeMaxError 20.0 to rtabmap_args. Candidate real fix: inflate
-      that edge's covariance in the db (sqlite surgery) — undecided.
-      (2) NO CLOSURES IN MOTION with the new LD19 driver (see LD19 entry above): even with the
-      veto lifted, 12-05 got dock closures only (standing/twisting) and ZERO global+proximity
-      closures while driving known territory, + a ragged scan-built grid. Unresolved, prime
-      suspect = scan quality in motion. Offline trial plan + full drive bag:
-      /home/ubuntu/bag_files/main_20261205-113701 (see NOTES-2026-12-05-*.md).
-      Live ~/.ros/rtabmap.db was keeper-restored (integrity ok) at 12-05 session end = CLEAN.
-      Lock-watch lesson: accepted PROXIMITY closures show in proximity_detection_id, NOT
-      loop_closure_id — watch BOTH; the geometric confirmation (live scan snapping onto the map
-      walls in rviz) is the strongest lock signal. A dock lock alone does NOT guarantee the
-      drive fuses — watch closures DURING the drive.
+      CURRENT STATE (2026-12-05 afternoon): ROOT CAUSE of the 11-30 ghost and the 12-05 veto storm
+      FOUND AND FIXED. The EKF never fused sideways velocity (vy), and roboclaw_driver published
+      vy variance 0, so the EKF's vy variance grew without bound (~1e9 after minutes). RTAB-Map
+      copies odom TWIST covariance into a neighbor link whenever scan refinement fails, producing
+      links unconstrained sideways (y_info ~1e-9; the 11-15 keeper had 92 of them). The optimizer
+      slid those links sideways for free (the "spur outside the house"), and the
+      RGBD/OptimizeMaxError check (ratio = slide / x stddev, e.g. 4.28 m / 0.24 m = 17.5) then
+      vetoed EVERY new closure. (Earlier "1 mm overconfident edge" diagnosis was WRONG; the 0.001
+      in the WARN is the z/roll/pitch clamp.) FIX: ekf_odom_params.yaml odom0_config vy=true, and
+      roboclaw_driver twist.covariance[7] = 0.1 (local change, Mike's repo). Verified: EKF vy
+      variance = vx = 0.046, flat. With the fix, a FRESH map at the DEFAULT OptimizeMaxError
+      (3.0, no workaround needed) has 0 degenerate links, 30 global + 14 proximity closures.
+      NEW KEEPER = /home/ubuntu/rtabmap-final-20261205-1358.db (study + hallway peek, 203 MB,
+      clean single walls; PNG alongside). The 11-15 keeper is SUPERSEDED (its 92 degenerate links
+      are baked in); keep it only as an archive. Live ~/.ros/rtabmap.db = the new map, ready for
+      continue-runs (now expected to fuse without the veto).
+      Lock-watch lesson: the closure fields in /rtabmap/info are unreliable to watch live (a
+      proximity_detection_id watcher missed ~150 proximity closures). Count closures from the db
+      afterwards (sqlite Link table: type 1 global, 2 local-space; halve, stored both directions)
+      or from the bag's /rtabmap/info stats. The live scan snapping onto map walls in Rviz is the
+      best live lock signal. A dock lock alone does NOT guarantee a drive fuses.
     RTAB-Map loop-closure logging: ACCEPTED closures log at INFO ("Loop closure detected!
       With id=N") and are SUPPRESSED at the Pi console's WARN level; only REJECTIONS (WARN,
       "Loop closure a->b rejected!") show in the terminal. So an empty "closure" search in the
@@ -209,6 +214,9 @@ Session rituals:
     Ubuntu 24.04
     ROS2 jazzy
     ros2 launch articubot_one joystick.launch.py
+      Turn rates (config/joystick.yaml, since 2026-12-05): full stick = 0.2 rad/s (~11 deg/s, 90 deg
+      ~8 s; slow enough for clean lidar scans while mapping); hold RB (turbo) = 1.5 rad/s. Verified
+      commanded = wheels = gyro within ~3%. LB must be held to drive.
     Rviz2
     IP 192.168.68.99, user ubuntu. From Stormy: ssh linuxbox
       (key-based, passwordless; NOPASSWD sudo enabled 2026-10-05, /etc/sudoers.d/90-ubuntu-nopasswd).

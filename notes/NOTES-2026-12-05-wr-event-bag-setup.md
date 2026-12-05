@@ -221,6 +221,34 @@ truthful in rotation. Mapping turn technique: slow (<=0.2 rad/s); if incremental
 NEXT: fresh map from zero with default RGBD/OptimizeMaxError (3.0) — the test that the root fix
 holds.
 
+### FRESH MAP FROM ZERO — SUCCESS, NEW KEEPER
+T1 with EKF fix + slow joystick; T2 delete_db_on_start:=true, DEFAULT OptimizeMaxError (no
+--RGBD/OptimizeMaxError 20 workaround); T3 bags (main_ + events_ under /home/ubuntu/bag_files,
+event bookmark fired at the dock before stopping). Drive: full slow circle at the dock, around the
+desk, back toward the dock, into the hall along the left French door, across to the right door,
+back to the dock. T2 and T3 both shut down cleanly (no SIGTERM escalation on the 203 MB db).
+DB check: integrity ok; 0 of 199 neighbor links degenerate (keeper had 92); median x and y info
+7.28e3 (~1.2 cm, scan-refined); weakest y_info 10.1 (~0.3 m, a bounded EKF fallback); 30 global +
+14 local-space closures accepted at the default threshold; no veto storm.
+Map (5.5 x 5.7 m): crisp single walls, no ghosting, desk visible, hallway peek = fan of free
+space. User: "pretty clean and like my Rviz2 map and like the actual Study. Keep it."
+NEW KEEPER = /home/ubuntu/rtabmap-final-20261205-1358.db (+ .png, _4x.png, .pgm, .yaml).
+Supersedes the 11-15 keeper (archive only). Live ~/.ros/rtabmap.db = this map.
+
+## >>> NEXT SESSION <<<
+1. EXPAND the new keeper with continue-runs (delete_db_on_start:=false, default OptimizeMaxError):
+   hallway out-and-back to the far end (close the loop at the dock), then the foyer as a closed
+   loop. Slow turns (full stick = 0.2 rad/s); if turning in steps, pause ~2 s after each.
+   After each run, count closures from the db (Link types 1/2), export a PNG, keep or restore.
+2. Upstream / housekeeping (all LOCAL, uncommitted, in other people's repo clones):
+   - roboclaw_driver: twist.covariance[7] (vy) = velocity_cov -> Mike (with PR #4).
+   - wr_event_bag: camera_stills declare topics as Parameter.Type.STRING_ARRAY -> Mike.
+   - ldlidar_sl_ros2: beam-count tolerance 5 -> 30 (+ suggest periodically re-measuring the
+     average; optionally stamp scans at revolution START) -> Sergei.
+   - Move the old ldlidar_ros2 driver to Obsolete (still pending).
+3. Optional: scan timestamp at revolution start in the driver (both drivers stamp at the end);
+   would further improve turning scan matches.
+
 ## Commits this session (stingray main)
 Incremental crash-guard commits throughout (new ritual, first full use — it already paid off
 across a VSCode-crash + battery-swap reboot mid-session). Robot code: stingray_bags.launch.py
