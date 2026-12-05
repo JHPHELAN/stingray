@@ -1,7 +1,11 @@
 # Upstream drafts — 2026-12-05 (Stingray / "Stormy")
 
 Three write-ups for problems found on 2026-12-05 while chasing RTAB-Map mapping failures.
-Nothing here has been filed yet. Edit freely; file only after review.
+FILED 2026-12-05 (text below is exactly what was sent, credit line included):
+  1. https://github.com/wimblerobotics/roboclaw_driver/pull/5   (branch JHPHELAN:fix/odom-vy-covariance)
+  2. https://github.com/wimblerobotics/wr_event_bag/issues/1
+  3. https://github.com/slgrobotics/ldlidar_sl_ros2/issues/3
+Our local copies of all three fixes stay in place on the Pi until upstream merges or answers.
 
 | # | Repo | Owner | Type | Local change |
 |---|---|---|---|---|
@@ -51,6 +55,9 @@ A possible follow-up is to make the velocity and position covariances ROS parame
 
 Tested on Stingray (RoboClaw 2x7A, firmware 4.2.8, Jazzy).
 
+Credit where due: the diagnosis was worked out together with Claude (Anthropic's AI, via Claude Code)
+on the robot. It gets partial credit, and partial blame for anything wrong here.
+
 ---
 
 ## 2. wr_event_bag — ISSUE
@@ -98,6 +105,9 @@ of every run by habit.
 
 Happy to open a PR instead if you prefer.
 
+Credit where due: found and fixed together with Claude (Anthropic's AI, via Claude Code) on the robot.
+It gets partial credit, and partial blame for anything wrong here.
+
 ---
 
 ## 3. ldlidar_sl_ros2 — ISSUE
@@ -140,3 +150,6 @@ while mapping (0.2 rad/s), but stamping at revolution start (now minus scan_time
 using it for SLAM.
 
 Happy to test any change on our LD19.
+
+Credit where due: diagnosed together with Claude (Anthropic's AI, via Claude Code) on the robot,
+including the bag analysis. It gets partial credit, and partial blame for anything wrong here.

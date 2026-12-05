@@ -240,12 +240,14 @@ Supersedes the 11-15 keeper (archive only). Live ~/.ros/rtabmap.db = this map.
    hallway out-and-back to the far end (close the loop at the dock), then the foyer as a closed
    loop. Slow turns (full stick = 0.2 rad/s); if turning in steps, pause ~2 s after each.
    After each run, count closures from the db (Link types 1/2), export a PNG, keep or restore.
-2. Upstream / housekeeping (all LOCAL, uncommitted, in other people's repo clones):
-   - roboclaw_driver: twist.covariance[7] (vy) = velocity_cov -> Mike (with PR #4).
-   - wr_event_bag: camera_stills declare topics as Parameter.Type.STRING_ARRAY -> Mike.
-   - ldlidar_sl_ros2: beam-count tolerance 5 -> 30 (+ suggest periodically re-measuring the
-     average; optionally stamp scans at revolution START) -> Sergei.
-   - Move the old ldlidar_ros2 driver to Obsolete (still pending).
+2. Upstream / housekeeping — DONE 2026-12-05 (see notes/UPSTREAM-2026-12-05-drafts.md):
+   - roboclaw_driver vy covariance -> PR https://github.com/wimblerobotics/roboclaw_driver/pull/5
+   - wr_event_bag camera_stills -> https://github.com/wimblerobotics/wr_event_bag/issues/1
+   - ldlidar_sl_ros2 beam-count + timestamp -> https://github.com/slgrobotics/ldlidar_sl_ros2/issues/3
+   - Old ldlidar_ros2 driver moved to articubot_one robots/stingray/OBSOLETE (gitignored,
+     COLCON_IGNORE, build/install leftovers deleted); context.txt preflight/recovery fixed.
+   Local fixes stay on the Pi (uncommitted in those clones) until upstream merges or answers;
+   watch the three links for replies.
 3. Optional: scan timestamp at revolution start in the driver (both drivers stamp at the end);
    would further improve turning scan matches.
 
