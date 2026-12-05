@@ -174,6 +174,33 @@ Complete record of the failed drive: /scan 8607 msgs (9.9 Hz, no starvation), /i
 6. Uncommitted local fixes to carry: ldlidar_sl_ros2 demo.cpp tolerance 5->30 (in Sergei's
    repo clone); wr_event_bag camera_stills.py STRING_ARRAY declare (in Mike's repo clone).
 
+## AFTERNOON (Opus 5.5) — ROOT CAUSE FOUND AND FIXED: EKF lateral variance blowup
+CORRECTION of Finding C: edge 1323->1326 is NOT overconfident (the "stddev=0.001" in the WARN
+is its z/roll/pitch 1e6 clamp). Decoded from the keeper db Link table: x_info 16.7 (0.24 m),
+y_info 4.39e-08 (~5 km = UNCONSTRAINED sideways), yaw 2.1e3. The veto ratio 17.5 = 4.277 m /
+0.2445 m (x stddev) exactly. The optimizer parks residual error by sliding such links sideways
+for free (= the spur outside the house), and the max-error check then vetoes every closure.
+SYSTEMIC: 92 of 2500 neighbor links in the keeper have the same signature (x_info ~15-22,
+y_info 1e-8..1e-10), across ALL sessions, y_info shrinking monotonically within each session.
+ROOT CAUSE, proven from the bag (/odometry/local over 14 min): EKF twist var vy 1.0e9 -> 2.7e9
+and climbing (pose var y ~1e15). RTAB-Map takes neighbor-link info from the odom TWIST
+covariance (x_info ~22 = 1/vx_var 0.044; y_info ~1e-9 = 1/vy_var 1e9) whenever
+NeighborLinkRefining's scan match fails -> degenerate links. Why vy blew up: ekf_odom_params.yaml
+odom0_config did not fuse vy (process noise 1.0 accumulates forever), AND roboclaw_driver never
+set twist.covariance[7] (vy) so it published 0 = "perfectly certain".
+FIX (2 edits, rebuilt):
+  1. /home/ubuntu/robot_ws/src/articubot_one/robots/stingray/config/ekf_odom_params.yaml line 101
+     odom0_config velocity row `true, false, false,` -> `true,  true, false,` (fuse vy=0).
+  2. /home/ubuntu/robot_ws/src/roboclaw_driver/src/roboclaw_driver_node.cpp after line 492: added
+     `odom_msg.twist.covariance[7] = velocity_cov;   // vy` (same 0.1 as vx). LOCAL, uncommitted,
+     Mike's repo — send to Mike (alongside PR #4).
+VERIFIED (standstill, 2 min): twist var vy = vx = 0.0458, FLAT (was 1e9 climbing). Pose x/y var
+~1.0-1.5 slow growth (normal, no absolute position input); yaw var +0.05/s = its process noise
+(absolute IMU yaw deliberately not fused) — neither affects RTAB-Map links.
+DECISION (user): fix the core, then START A FRESH MAP FROM ZERO (keeper had 92 degenerate links
+baked in). Keeper /home/ubuntu/rtabmap-final-20261115-174307.db kept untouched as fallback.
+REMAINING before the fresh map: LD19-in-motion check from the bag (hypothesis b).
+
 ## Commits this session (stingray main)
 Incremental crash-guard commits throughout (new ritual, first full use — it already paid off
 across a VSCode-crash + battery-swap reboot mid-session). Robot code: stingray_bags.launch.py
