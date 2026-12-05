@@ -66,6 +66,45 @@ motion, c: lying odometry) without recording 9+ GB/h of camera data.
    event bag + events.jsonl {"ok": true} appeared, clean SIGINT shutdown, no leftovers.
    Smoke-test bag folders deleted; /home/ubuntu/bag_files is empty and ready.
 
+## MID-SESSION FINDINGS (added as they landed, per the 11-30 process fix)
+
+### Finding A — new LD19 driver silently DROPS whole revolutions on beam-count drift (FIXED locally)
+On launch, Sergei's ldlidar_sl_ros2 "constant beam count" feature averages points/rev over the
+first 20 revolutions (~2 s, locked 501 here, never re-measured), then DROPS any revolution whose
+raw count differs by >=5 (only a WARN "LIDAR beam count: N (it should be around average M)").
+Today the motor settled at 506 raw points/rev = |506-501| = 5 = EVERY revolution dropped =
+/scan publisher existed but published NOTHING (total starvation, rtabmap would starve too).
+FIX (local, uncommitted): /home/ubuntu/robot_ws/src/ldlidar_sl_ros2/src/demo.cpp line 207
+tolerance widened `< 5` -> `< 30` (~6%; still rejects genuinely corrupt revs; accepted revs are
+resized to exactly 501 anyway, worst case trims a few-degree sliver). After fix: /scan 9.9 Hz,
+std dev 1.3 ms. TODO: report upstream to Sergei (slgrobotics/ldlidar_sl_ros2) + suggest periodic
+re-measure of the average. NOTE: scan starvation in motion = still a live suspect for 11-30 (b).
+
+### Finding B — AI-shell DDS gotcha + the fix (SSH to self)
+The AI session's command shells could NOT see live topics even with RMW_IMPLEMENTATION +
+CYCLONEDDS_URI set (daemon-backed `ros2 topic info`/`node list` work; live `hz/echo` hear
+nothing; cause in the harness process tree, not DDS config). WORKAROUND THAT WORKS: run live-
+topic commands via `ssh ubuntu@192.168.68.66 '...'` (Pi to itself; key already authorized; the
+9-line ~/.bashrc has no interactive guard so remote commands get the full ROS+Cyclone env).
+Verified: /scan 9.895 Hz via ssh.
+
+### Finding C — THE BIG ONE: RGBD/OptimizeMaxError veto storm = closures detected but ALL rejected
+Continue-run (keeper restored first; T1 healthy; robot at dock): rtabmap DETECTED cross-session
+closures every ~1 s (new nodes 43xx onto old dock-area nodes 805/918/1061/1662/2074 — recognition
+fine) but REJECTED every one: trial graph optimization strains OLD edge 1323->1326 (the 11-15
+"spur outside the house", a plain neighbor/odom link with claimed stddev 0.001 m = 1 mm!) by a
+CONSTANT 4.277 m = error ratio 17.5 vs RGBD/OptimizeMaxError default 3.0. Constant ratio across
+different closures = pre-existing stress in the old graph exposed by any fresh optimization,
+normalized by one pathologically overconfident edge. NO closure can ever pass; the rejection is
+only a WARN in a scrolling console (easy to miss).
+=> RETROACTIVE 11-30 EXPLANATION (new hypothesis d, now leading): same veto likely ran the whole
+foyer drive — closures detected, none ACCEPTED, new session floated on odom = offset duplicated
+walls, while the operator "confirmed lock" visually. Matches "the drive failed to contribute".
+MITIGATION chosen: relaunch with --RGBD/OptimizeMaxError 20.0 (just above the observed 17.5) for
+this session; risk accepted because of the keeper + export-PNG inspect-before-keep workflow.
+First rejection of the day was ratio 3.24 / 0.79 m on the same edge; it grew to a stable 17.5.
+Raw rejection log preserved from the T2 console (T3 bags were NOT yet running at the time).
+
 ## NEXT — the foyer redo (unchanged plan from the 11-30 note, now with recording)
 0) Restore keeper over polluted live db:
    cp ~/rtabmap-final-20261115-174307.db ~/.ros/rtabmap.db   (expect ~1.13 GB)
