@@ -201,6 +201,26 @@ DECISION (user): fix the core, then START A FRESH MAP FROM ZERO (keeper had 92 d
 baked in). Keeper /home/ubuntu/rtabmap-final-20261115-174307.db kept untouched as fallback.
 REMAINING before the fresh map: LD19-in-motion check from the bag (hypothesis b).
 
+### Bag verdict on hypothesis (b) + turning fix
+Bag /rtabmap/info NeighborLinkRefining stats binned by motion (from /diff_cont/odom, 1 s window):
+  standing 19 tries/15 accepted; STRAIGHT 105/99 (94%), 110 proximity closures added;
+  TURNING (mean 0.45 rad/s) 32/15 (47%), 12 proximity.
+=> new LD19 driver is FINE in straight motion; scan matching fails ~half the time while TURNING.
+Both the OLD (ldlidar_ros2 demo.cpp:221) and NEW (ldlidar_sl_ros2 demo.cpp:322) drivers stamp
+each scan with node->now() at PUBLISH (end of the 0.1 s revolution, not its start) — so the
+timestamp lag is NOT a regression; turn-speed smear + late stamp ~ rate x 0.1 s (2.6 deg at
+0.45 rad/s). CORRECTION: "zero closures in motion" was WRONG — ~150 proximity closures were added
+during the drive; what was truly zero was GLOBAL closures to the old map. The closure_watch.log
+watcher (proximity_detection_id) did not capture them — don't trust that field/approach.
+FIX = turn slowly when mapping: joystick (config/joystick.yaml, runs on LinuxBox) scale_angular
+yaw 0.5 -> 0.2 rad/s (full stick = slow turn), scale_angular_turbo yaw 1.0 (default) -> 1.5 (RB).
+Pushed (articubot_one f0f55da), pulled + rebuilt on LinuxBox (was 8 commits behind; its local
+config/main.rviz edit + .bak files left untouched). VERIFIED full-stick turn: commanded 0.200,
+wheels ~0.203, gyro ~0.206 rad/s (90 deg ~ 8 s); wheel odom agrees with gyro within ~2% = odom
+truthful in rotation. Mapping turn technique: slow (<=0.2 rad/s); if incremental, pause ~2 s.
+NEXT: fresh map from zero with default RGBD/OptimizeMaxError (3.0) — the test that the root fix
+holds.
+
 ## Commits this session (stingray main)
 Incremental crash-guard commits throughout (new ritual, first full use — it already paid off
 across a VSCode-crash + battery-swap reboot mid-session). Robot code: stingray_bags.launch.py
