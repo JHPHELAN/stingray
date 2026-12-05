@@ -84,7 +84,9 @@ Session rituals:
       motor encoder keeps counting, odometry LIES and any map built on it is garbage — verify odom
       truthful before trusting a map.
     LD19 LIDAR: Sergei's UPDATED driver (slgrobotics/ldlidar_sl_ros2) in use since 2026-11-30;
-      old driver code is to be dumped into Obsolete (move still PENDING). TWO 12-05 findings:
+      old ldlidar_ros2 driver ARCHIVED 2026-12-05 to articubot_one robots/stingray/OBSOLETE/
+      ldlidar_ros2 (local only: folder is gitignored; COLCON_IGNORE added; build/ + install/
+      leftovers deleted, so ROS sees only ldlidar_sl_ros2). TWO 12-05 findings:
       (1) FIXED locally (uncommitted): the driver's constant-beam-count filter locked its average
       in the first ~2 s and silently DROPPED every revolution differing by >=5 points (motor
       warm-up drift to 506 vs locked 501 = /scan published NOTHING; only a beam-count WARN).
@@ -317,7 +319,7 @@ Additional ROS2 robotics wisdom is available at:
 
 Hardware preflight (known-good as of 2026-04-24):
   Confirm no stale stack:
-    pgrep -af 'roboclaw_driver_node|ldlidar_ros2_node|bno08x_driver|ekf_node|slam_toolbox|stingray.launch.py|component_container_mt' || true
+    pgrep -af 'roboclaw_driver_node|ldlidar_sl_ros2_node|bno08x_driver|ekf_node|slam_toolbox|stingray.launch.py|component_container_mt' || true
   Device checks:
     ls -l /dev/ttyAMA0 /dev/ldlidar /dev/i2c-1
     systemctl is-active serial-getty@ttyAMA0.service
@@ -325,23 +327,25 @@ Hardware preflight (known-good as of 2026-04-24):
     RoboClaw:
       ros2 run roboclaw_driver roboclaw_driver_node --ros-args --params-file /home/ubuntu/robot_ws/src/roboclaw_driver/config/motor_driver.yaml -r cmd_vel:=diff_cont/cmd_vel -r odom:=diff_cont/odom
       expected /diff_cont/odom about 30 Hz
-    LD19:
-      ros2 run ldlidar_ros2 ldlidar_ros2_node --ros-args -p product_name:=LDLiDAR_LD19 -p laser_scan_topic_name:=scan -p point_cloud_2d_topic_name:=pointcloud2d -p frame_id:=base_laser -p port_name:=/dev/ldlidar -p serial_baudrate:=230400 -p laser_scan_dir:=true -p enable_angle_crop_func:=false -p angle_crop_min:=0.0 -p angle_crop_max:=0.0 -p range_min:=0.02 -p range_max:=12.0
-      expected /scan about 10 Hz
+    LD19 (Sergei's ldlidar_sl_ros2 since 2026-11-30; old ldlidar_ros2 archived 2026-12-05 in
+      articubot_one robots/stingray/OBSOLETE/ldlidar_ros2, gitignored + COLCON_IGNORE):
+      ros2 run ldlidar_sl_ros2 ldlidar_sl_ros2_node --ros-args -r __node:=ldlidar_publisher -p product_name:=LDLiDAR_LD19 -p laser_scan_topic_name:=scan -p point_cloud_2d_topic_name:=pointcloud2d -p frame_id:=base_laser -p port_name:=/dev/ldlidar -p serial_baudrate:=230400 -p laser_scan_dir:=true -p enable_angle_crop_func:=false -p min_intensity:=0 -p do_filtering:=true -p do_triplets:=false -p limit_scan_rate:=0.0
+      expected /scan about 10 Hz, an "Average beam count" INFO line, and NO "LIDAR beam count" WARNs
     BNO085:
       IMPORTANT: params apply only if node name is bno08x_driver
       ros2 run bno08x_driver bno08x_driver --ros-args -r __node:=bno08x_driver --params-file /home/ubuntu/robot_ws/install/articubot_one/share/articubot_one/robots/stingray/config/bno085_i2c.yaml
       expected /imu about 50 Hz
   Combined hardware soak expectation:
-    /diff_cont/odom about 30 Hz, /scan about 9.7 to 10 Hz, /imu about 50 Hz
+    /diff_cont/odom about 30 Hz, /scan about 9.7 to 10 Hz, /imu/data about 50 Hz (full stack name),
+    /odometry/local about 20 Hz, /oak/rgb/image_rect and /oak/stereo/image_raw about 5 Hz (verified 2026-12-05)
   If full launch fails but isolated drivers pass:
     suspect integration/lifecycle interaction, not a single dead device.
 
 Safe recovery sequence after any crash:
   1) Stop all robot stack processes:
-    pkill -f 'stingray.launch.py|component_container_mt|frontier_explorer.py|slam_toolbox|ekf_node|roboclaw_driver_node|ldlidar_ros2_node|bno08x_driver' || true
+    pkill -f 'stingray.launch.py|component_container_mt|frontier_explorer.py|slam_toolbox|ekf_node|roboclaw_driver_node|ldlidar_sl_ros2_node|bno08x_driver' || true
   2) Confirm clean slate:
-    pgrep -af 'stingray.launch.py|component_container_mt|frontier_explorer.py|slam_toolbox|ekf_node|roboclaw_driver_node|ldlidar_ros2_node|bno08x_driver' || true
+    pgrep -af 'stingray.launch.py|component_container_mt|frontier_explorer.py|slam_toolbox|ekf_node|roboclaw_driver_node|ldlidar_sl_ros2_node|bno08x_driver' || true
   3) Send zero velocity once:
     source /opt/ros/jazzy/setup.bash && source /home/ubuntu/robot_ws/install/setup.bash && ros2 topic pub --once /cmd_vel geometry_msgs/msg/TwistStamped "{header: {frame_id: base_link}, twist: {linear: {x: 0.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.0}}}"
   4) Run hardware preflight checks above.
