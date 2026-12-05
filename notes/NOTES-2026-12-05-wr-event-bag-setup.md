@@ -1,0 +1,82 @@
+# NOTES 2026-12-05 — wr_event_bag installed + smoke-tested; camera_stills Jazzy bug fixed; foyer redo pending
+
+Machine: AI session on the Stingray Pi (Claude). Robot stack DOWN all morning so far —
+this was tooling setup before the planned foyer redo. Incremental crash-guard note per the
+2026-11-30 process fix; will be extended as the session continues.
+
+## SESSION ROUTINES — do these EVERY session (carry this block forward)
+### OPEN — "Read, Recall, Pull"
+1. READ: .github/copilot-instructions.md AND context.txt (both canonical in THIS repo root).
+2. RECALL: read the NEWEST notes/NOTES-YYYY-MM-DD-*.md BY DATE, state back where we left off,
+   wait for the user to confirm. Skills are Pi-local (/home/ubuntu/.copilot/skills).
+3. PULL: git pull --ff-only on the repo(s) you'll touch (stingray main; articubot_one exploration).
+   NO cross-machine AI memory — orientation travels ONLY through committed files + Pi skills.
+### DURING — commit the day's note INCREMENTALLY as findings land (local commits as crash
+   guards; push at shutdown). Adopted 2026-11-30 after a lost-transcript session.
+### CLOSE — "Recap, Remember, Push"
+1. RECAP what changed and what was learned.
+2. REMEMBER: write/finish the day's notes/NOTES-*.md AND update context.txt (STABLE facts only).
+3. PUSH (notes/context -> JHPHELAN/stingray main; robot code -> JHPHELAN/articubot_one exploration).
+
+## Startup state
+- Pulled stingray main 8199d81 -> 6f4e483 (brought in the 11-30 note + context.txt updates).
+- articubot_one exploration: up to date with origin but AHEAD 1 unpushed local commit
+  4965735 "stingray: switch LD19 lidar to slgrobotics/ldlidar_sl_ros2 driver". Push pending.
+- Live ~/.ros/rtabmap.db still presumed POLLUTED by the scrapped 11-30 foyer run; keeper
+  restore (cp ~/rtabmap-final-20261115-174307.db ~/.ros/rtabmap.db) NOT done yet.
+
+## New this morning — Mike Wimble's wr_event_bag adopted for RTAB-Map debugging
+Goal: get experience with Mike's event-bag recorder and capture evidence for the three open
+foyer-ghost hypotheses (a: closures silent during the drive, b: new-LD19 scan quality in
+motion, c: lying odometry) without recording 9+ GB/h of camera data.
+
+1. CLONED https://github.com/wimblerobotics/wr_event_bag into
+   /home/ubuntu/robot_ws/src/wr_event_bag and built it (colcon --packages-select; the rosdep
+   "Cannot locate rosdep definition for [ament_python]" complaint is harmless).
+   Design: a MAIN bag records small topics continuously; a memory RING (rosbag2
+   --snapshot-mode) holds the heavy camera topics and writes ~15 s to disk (10 before / 5
+   after) only when an event fires (topic /event_bag/trigger, service /event_bag/save, or
+   /diagnostics edges). camera_stills republishes 1 frame/10 s to /stills/... for the main bag.
+
+2. BUG FOUND + FIXED in Mike's camera_stills (crashed at startup on Jazzy):
+   /home/ubuntu/robot_ws/src/wr_event_bag/wr_event_bag/camera_stills.py line ~50 declared
+   the 'topics' parameter with default [] + a STRING_ARRAY descriptor. rclpy IGNORES the
+   descriptor type and infers the type from the default value; an empty list infers as
+   BYTE_ARRAY, so supplying a real string list from launch throws
+   InvalidParameterTypeException and the node dies. FIX: declare with
+   Parameter.Type.STRING_ARRAY instead of a default value (and import rclpy.parameter);
+   .value is then None when unset, handled by the existing `or []`.
+   STATUS: fix is LOCAL-ONLY in the clone (uncommitted). TODO: fork + PR upstream to
+   wimblerobotics/wr_event_bag (same flow as roboclaw_driver PR #4) after a real-data run.
+
+3. NEW LAUNCH FILE (articubot_one, committed this session):
+   /home/ubuntu/robot_ws/src/articubot_one/robots/stingray/launch/stingray_bags.launch.py
+   One command starts both recordings with a shared timestamp under /home/ubuntu/bag_files:
+     MAIN bag  main_<stamp>: /tf /tf_static /scan /imu /diff_cont/odom /odometry/local
+       /diff_cont/cmd_vel /rtabmap/info /rosout /stills/oak_rgb_image_rect_compressed
+       (small; tens of MB/h; /rtabmap/info makes closure silence provable after the fact)
+     EVENT ring events_<stamp>: /oak/rgb/image_rect/compressed /oak/stereo/image_raw
+       /oak/rgb/camera_info /tf /tf_static (tf repeated so event bags stand alone; raw depth
+       kept because the OAK publishes no compressedDepth)
+   Run:    ros2 launch articubot_one stingray_bags.launch.py   (alongside the robot stack)
+   Save:   ros2 service call /event_bag/save std_srvs/srv/Trigger   (when something looks wrong)
+
+4. SMOKE TEST PASSED (stack down, machinery only): all 4 processes up (main recorder, ring
+   recorder, event_snapshot, fixed camera_stills), manual save -> "snapshot in 5.0 s" ->
+   event bag + events.jsonl {"ok": true} appeared, clean SIGINT shutdown, no leftovers.
+   Smoke-test bag folders deleted; /home/ubuntu/bag_files is empty and ready.
+
+## NEXT — the foyer redo (unchanged plan from the 11-30 note, now with recording)
+0) Restore keeper over polluted live db:
+   cp ~/rtabmap-final-20261115-174307.db ~/.ros/rtabmap.db   (expect ~1.13 GB)
+1) T1: ros2 launch articubot_one stingray.hardware.launch.py
+2) T2: rtabmap.launch.py with the continue-run args (see the 11-30 note, step 2).
+3) NEW T3: ros2 launch articubot_one stingray_bags.launch.py
+4) T4: ros2 topic echo /rtabmap/info --field loop_closure_id — wait NONZERO at the dock
+   BEFORE moving, and watch it DURING the whole drive.
+5) Drive the foyer slow, wall-hugging, CLOSED LOOP (out and back to the dock). Fire
+   /event_bag/save the moment anything looks wrong. Consider one straight known-hallway
+   pass first to check new-driver scan quality in motion (hypothesis b).
+6) Finalize: Ctrl-C rtabmap, verify (sqlite3 integrity_check + rtabmap-info), snapshot a new
+   keeper ONLY if good; else re-restore the 11-15 keeper.
+Also still pending: move old LD19 driver code to Obsolete; push articubot_one commit 4965735.
