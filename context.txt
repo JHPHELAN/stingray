@@ -166,10 +166,15 @@ Session rituals:
       roboclaw_driver twist.covariance[7] = 0.1 (local change, Mike's repo). Verified: EKF vy
       variance = vx = 0.046, flat. With the fix, a FRESH map at the DEFAULT OptimizeMaxError
       (3.0, no workaround needed) has 0 degenerate links, 30 global + 14 proximity closures.
-      NEW KEEPER = /home/ubuntu/rtabmap-final-20261205-1358.db (study + hallway peek, 203 MB,
-      clean single walls; PNG alongside). The 11-15 keeper is SUPERSEDED (its 92 degenerate links
-      are baked in); keep it only as an archive. Live ~/.ros/rtabmap.db = the new map, ready for
-      continue-runs (now expected to fuse without the veto).
+      CURRENT KEEPER (2026-12-06) = /home/ubuntu/rtabmap-final-20261206-1335.db (1.31 GB,
+      5 sessions: study, foyer to the front door, bedroom/bath entry, hallway + stairway entry;
+      ~10 x 7.45 m; PNG /home/ubuntu/rtabmap-20261206-hall4_4x.png). The fix held in all four
+      12-06 continue-runs (0 degenerate links; every run fused with 100+ cross-session
+      closures). Older keepers (12-06 1213/1100/0947, 12-05 1358, 11-15) are archives only.
+      Live ~/.ros/rtabmap.db = the current keeper. Odometry is to scale (tape check 12-06: dock
+      center to the study French door threshold = 120 cm). Known flaw: some walls are 10-20 cm
+      thick (2-4 cells), worst on the north foyer wall; NOT the lidar mount, turn smear or grid
+      range (all tested 12-06); cause unconfirmed.
       Lock-watch lesson: the closure fields in /rtabmap/info are unreliable to watch live (a
       proximity_detection_id watcher missed ~150 proximity closures). Count closures from the db
       afterwards (sqlite Link table: type 1 global, 2 local-space; halve, stored both directions)
@@ -197,6 +202,12 @@ Session rituals:
          upscaled view (nearest-neighbor keeps the pixels sharp). View on the Pi via NoMachine with
          `xdg-open <full-path.png>`, or FileZilla-pull to Windows. Proven 2026-11-15 on
          /home/ubuntu/rtabmap-final-20261115-174307.db (399x169 grid, ~20 x 8.5 m).
+      3) rtabmap-export --map CANNOT change how the grid is built: it reuses the per-node local
+         grids saved at mapping time, so overrides like --Grid/RangeMax are silently ignored
+         (pixel-identical output, 12-06). To rebuild grids with new Grid/ settings use
+         rtabmap-reprocess -g2 --<param> <value> <in.db> <out.db> (replays the whole db, re-runs
+         loop closure; ~7 min for 5.5k nodes on the Pi 5; writes <out>_map.pgm, which is flipped
+         VERTICALLY vs rtabmap-export's and uses darker grays). The input db is only read.
     Recording stack (added 2026-12-05, Mike Wimble's wr_event_bag + wrapper):
       ros2 launch articubot_one stingray_bags.launch.py   (run alongside the robot stack)
       = MAIN bag (continuous small topics: tf, scan, imu/data, odoms, cmd_vel, /rtabmap/info,
@@ -274,6 +285,25 @@ Network:
       Firmware /lib/firmware/rtw88/rtw8822b_fw.bin.zst updated 2026-08-28 to linux-firmware.git v30.20.0.
     Fallback: Ethernet, available when in drydock (use for risky WiFi/driver changes).
     Pi 5 built-in wlan0 exists as hot standby (netplan metric 300).
+    KNOWN FAULT (FIRST seen 2026-12-06, 5x: 10:30, 11:18, 12:22, 13:15, 13:32; irregular; kernel
+      logs 11-01..12-05 have ZERO of these errors, same kernel 6.8.0-1062 since Jul/Aug; the
+      earlier watchdog reloads 11-30 19:43 and 12-05 09:43/10:21 had NO dongle errors): the
+      rtw_8822bu firmware stops transmitting ("timed out to flush queue", "failed to get tx report
+      from firmware"); only then does it try other Decos (fails: "ssid-not-found"). ~30-70 s down.
+      NOT the Deco (no CSA/deauth/BSS-transition/beacon loss before any freeze), NOT power save
+      (iw power_save off; USB autosuspend off), NOT VSCode/idleness. Recovery = wifi-watchdog
+      (/usr/local/bin/wifi-watchdog.sh via wifi-watchdog.timer every 60 s: ping 192.168.68.1 over
+      wlxUSB; on failure modprobe -r/modprobe rtw88_8822bu; if still dead, nmcli up wlan0
+      fallback 192.168.68.96). Effects: VSCode drops; Cyclone logs "ddsi_udp_conn_write ... failed"
+      (even Pi-local traffic goes via 192.168.68.66). After a freeze CHECK before writing a run
+      off: ssh rates of /oak/*, /scan, /odometry/local AND /rtabmap/info (~1 Hz) + Rviz. rtabmap
+      survived it once and hung once (12-06). USB layout (lsusb -t 12-06): dongle 0bda:b812 on a
+      Genesys 05e3:0610 USB2 hub (bus 4) shared with a Unitek USB audio adapter; the OAK-D is on the
+      same controller (bus 4 idle / bus 5 USB3); the LD19 cp210x is on the OTHER controller (bus 2).
+      The OAK-D has its own power take-off from the 52Pi PD board (not Pi USB power). Since no
+      software changed, suspect the physical path: dongle, hub, cable, heat. Next test: dongle
+      straight into a Pi USB port (bypass the hub) + full power-off before the session. Software
+      fix candidates: out-of-tree 88x2bu driver, newer kernel, or a different dongle.
   Study Deco -> TL-SG108 gigabit switch (wired) fans out to:
     LinuxBox at 192.168.68.99 (enp3s0f1). Roles: joystick, Rviz2, iperf3 -s (systemd, always on).
     LinuxBox WiFi wlp2s0 at 192.168.68.98 (rarely used).

@@ -275,5 +275,28 @@ Startup at the dock, standing:
 - User: keep it. NEW KEEPER = /home/ubuntu/rtabmap-final-20261206-1335.db (1.31 GB, cmp-identical
   to the live db; 1335 = rtabmap's last write). Supersedes 1213 (kept as an archive with 1100,
   0947 and the 12-05 keeper). Live ~/.ros/rtabmap.db = this map.
+
+## WiFi freeze investigation (end of session)
+- 5TH freeze found in the logs: ~13:31:55 (tx-report failure), watchdog reload 13:32:01, back on
+  7c:17 13:32:17 -- just before rtabmap's mystery SIGINTs at 13:35. Today: 10:30, 11:18, 12:22,
+  13:15, 13:32 (48, 64, 53, 17 min apart) => NOT a schedule.
+- Ruled out: the Deco (no CSA / deauth / BSS-transition / beacon-loss lines in the 3 min before
+  any freeze); power save (iw power_save off) and USB autosuspend (control=on); VSCode keep-alive
+  / idleness (the chip stops confirming TX; the Pi was streaming); a kernel/firmware update
+  (running 6.8.0-1062, installed Jul/Aug; no apt kernel/firmware changes).
+- History: "failed to get tx report" = 0 on every logged day 11-01..12-05 (incl. big mapping days
+  11-01/05/15), 35 today => the chip-freeze is NEW TODAY. The earlier wifi-watchdog reloads
+  (11-30 19:43, 12-05 09:43 + 10:21) had NO dongle errors in the 90 s before = different cause.
+- Recovery is /usr/local/bin/wifi-watchdog.sh (wifi-watchdog.timer, every 60 s: ping the gateway
+  over wlxUSB -> modprobe -r/modprobe rtw88_8822bu -> wlan0 fallback), installed 11-30.
+- Clock gotcha: the Pi has no RTC battery; each boot starts at the last saved time until NTP, so
+  `who -b`/journal said "boot 12-05 10:49" while uptime showed the real boot ~08:30 today.
+- USB (lsusb -t): dongle 0bda:b812 on a Genesys 05e3:0610 USB2 hub (bus 4) with a Unitek USB
+  audio adapter; OAK-D (03e7:2485 idle at USB2 / bus 5 at USB3) on the same controller; LD19
+  cp210x on the other controller (bus 2) = LD19 ruled out. User: the OAK-D has its own power
+  take-off from the 52Pi PD board (my "shared USB power" assumption was WRONG).
+- Hypotheses left: the physical path (dongle, hub, cable, heat) since no software changed;
+  next test: dongle straight into a Pi USB port + a full power-off before the session.
+  Software fallbacks: out-of-tree 88x2bu driver, newer kernel, a different dongle.
 - 12-05 EKF vy fix HOLDS: 1 of 197 today neighbor links weak sideways (y_info 0.876 ~1 m),
   median y_info 4.6e3 (vs 92 degenerate in the 11-15 keeper).
