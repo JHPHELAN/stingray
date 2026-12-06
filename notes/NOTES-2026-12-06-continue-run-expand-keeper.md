@@ -131,5 +131,9 @@ Startup at the dock, standing:
   the north foyer wall persists after a corrective pass => maybe not a hinge. HYPOTHESIS to test
   later: small lidar mount yaw error in the URDF (the same wall lands differently from different
   robot positions). Unproven.
+- User: the PNG matches Rviz2. NEW KEEPER = /home/ubuntu/rtabmap-final-20261206-1100.db
+  (867 MB, cmp-identical to the live db; image /home/ubuntu/rtabmap-20261206-foyer2_4x.png).
+  Supersedes the 0947 checkpoint and the 12-05 keeper (both kept as archives).
+  Live ~/.ros/rtabmap.db = this map, ready for continue-runs.
 - 12-05 EKF vy fix HOLDS: 1 of 197 today neighbor links weak sideways (y_info 0.876 ~1 m),
   median y_info 4.6e3 (vs 92 degenerate in the 11-15 keeper).
