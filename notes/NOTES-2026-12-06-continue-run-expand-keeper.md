@@ -105,5 +105,31 @@ Startup at the dock, standing:
 - CHECKPOINT KEEPER saved: /home/ubuntu/rtabmap-final-20261206-0947.db (616 MB, cmp-identical to
   the live db; study + foyer to the front door, with the foyer hinge). Undo point for the
   corrective run. The 12-05 keeper /home/ubuntu/rtabmap-final-20261205-1358.db stays untouched.
+
+## Continue-run 2 — corrective foyer drive
+- VSCode lost its connection to the Pi; all terminals died. pgrep showed NO leftover stack processes;
+  the live db was untouched (last written 09:53:50, before the checkpoint copy). Relaunched T1
+  (clean, "oak driver ready"); rates via ssh: scan 9.9, diff_cont/odom 30, imu/data 50,
+  odometry/local 20, OAK rgb 4.7, OAK depth 5.0 Hz.
+- T2 same command as run 1 -> locked at the dock (local map=399 = WM=399). T3 bags. Rviz good.
+- Drive (user): across the hall toward the piano, into the entry to the front bedrooms + bath
+  (their doors closed on purpose to keep the map simple), toward the front door along the north
+  wall, then left, left again toward the study and into the dock. Event save fired.
+- User's Rviz read: map looks the same; the north wall next to the front door is thicker at its
+  EAST end and sharp at the WEST (door) end; the whole map is skewed slightly CCW; the piano is now
+  delineated. "Recognizable if not perfect."
+- Finalize: "done! (827 MB)", finished cleanly, local map=605=WM. integrity ok.
+  Sessions: 0 = 12-05 (1-790), 1 = run 1 (791-2543), 2 = run 2 (2544-3621).
+  Closures (global/proximity): 2<->1 39/18, 2<->0 3/31, within 2 1/5. (1<->1 was only 0/4.)
+  By distance from dock (run-2 node): 0-1 m 22/30 + 1/1 within; 1-2 m 13/13; 2-3 m (foyer by the
+  front door) 7/6 + 0/4 within -- this band had ZERO cross closures after run 1. 3-5 m (bedroom/bath
+  entry, NEW, 106 nodes, driven one way) = 0 closures = the new hinge.
+  0 of 206 run-2 neighbor links degenerate (min y_info 3.39). Run 2 farthest 4.34 m from dock.
+- PNG /home/ubuntu/rtabmap-20261206-foyer2_4x.png (+ .pgm/.yaml; 143x147 = 7.15 x 7.35 m): the
+  study, French door and foyer are nearly unchanged from run 1 (the new closures CONFIRMED the
+  foyer rather than moving it); the bedroom/bath entry is added on the right. Thick east end of
+  the north foyer wall persists after a corrective pass => maybe not a hinge. HYPOTHESIS to test
+  later: small lidar mount yaw error in the URDF (the same wall lands differently from different
+  robot positions). Unproven.
 - 12-05 EKF vy fix HOLDS: 1 of 197 today neighbor links weak sideways (y_info 0.876 ~1 m),
   median y_info 4.6e3 (vs 92 degenerate in the 11-15 keeper).
