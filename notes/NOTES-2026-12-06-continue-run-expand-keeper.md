@@ -194,5 +194,29 @@ Startup at the dock, standing:
   (1.05 GB, cmp-identical to the live db; actually saved by rtabmap at 12:05, the name is just a
   label). Supersedes 1100 (kept as an archive along with 0947 and the 12-05 keeper).
   Live ~/.ros/rtabmap.db = this map.
+
+## Test B — is the lidar mount / odom / turning smear causing the thick walls? (NO)
+- Setup: T1 only + T3 bags (main_20261206-121639; it "listens" forever for /rtabmap/info when T2
+  is off -- normal). Rviz Fixed Frame odom, Map off, LaserScan Decay Time 30 s. Drove between the
+  desk and bookshelves: a full slow spin, then forward runs with turnarounds (not reverse).
+  User: walls stayed straight and single. Wheels checked solid. User tipped the WiFi dongle
+  horizontal (wobble theory; but the 10:30 freeze happened while docked).
+- 3RD WiFi firmware freeze at 12:22:32-12:22:50 (~20 s, same rtw_8822bu tx-report signature) =
+  the brief joystick dropout while lining up; the bag shows a 20 s gap; the test came after it.
+- Measured from the bag (/tmp/claude-probe/scan_consistency.py: every lidar point <3 m put in the
+  odom frame via /tf + the URDF mount, nearest-neighbor distance to another set of scans):
+  URDF base_link->base_laser: x 0.047, y 0, yaw -90 deg.
+  SPIN (-381.6 deg, 32.8 s): wheels -379.0, IMU gyro -381.7, EKF -381.8 deg (within 0.7%);
+  scans during the spin land a median 0.5 cm from the pre-spin walls (77% < 2 cm; the ~21% "far"
+  points are the same while still after the spin = newly seen / self-occluded areas, not smear).
+  STRAIGHT runs vs each other (same valley, opposite directions): run3 vs run1 85% matched,
+  median 1.4 cm; run4 vs run1 86%, 0.2 cm; run2 vs run1 82%, 1.0 cm (90th pct 4-5 cm).
+- VERDICT: at mapping speed the lidar extrinsic, wheel odom and IMU agree to ~1-2 cm / <1 deg =
+  lidar noise. Lidar mount error and turning smear are RULED OUT as the cause of the thick walls.
+- NEW LEADING HYPOTHESIS: RANGE. The thick walls (e.g. the north foyer wall) are mostly seen from
+  FAR away; a 1 deg pose difference moves a wall seen from 6 m by ~10 cm, and every pass adds its
+  own copy. Candidate fix: build the grid from near returns only (Grid/RangeMax ~4 m). Try it
+  OFFLINE on the keeper next session (check first whether rtabmap-export / databaseViewer can
+  regenerate local grids with new Grid params).
 - 12-05 EKF vy fix HOLDS: 1 of 197 today neighbor links weak sideways (y_info 0.876 ~1 m),
   median y_info 4.6e3 (vs 92 degenerate in the 11-15 keeper).
