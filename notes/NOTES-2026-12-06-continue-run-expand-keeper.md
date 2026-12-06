@@ -218,5 +218,24 @@ Startup at the dock, standing:
   own copy. Candidate fix: build the grid from near returns only (Grid/RangeMax ~4 m). Try it
   OFFLINE on the keeper next session (check first whether rtabmap-export / databaseViewer can
   regenerate local grids with new Grid params).
+
+## Test C — offline: does a 4 m grid range sharpen the walls? (NO)
+- rtabmap-export IGNORES grid parameter overrides for --map: it reuses the per-node local grids
+  saved at mapping time. `rtabmap-export --map --Grid/RangeMax 4.0 ... keeper-1213.db` was
+  pixel-identical (compare -metric AE = 0) to the normal export.
+- rtabmap-reprocess DOES rebuild them (it replays the saved data through RTAB-Map with overrides):
+  rtabmap-reprocess -g2 --Grid/RangeMax 4.0 /home/ubuntu/rtabmap-final-20261206-1213.db
+  /home/ubuntu/rtabmap-reprocess-range4.db  -> 7 min 21 s on the Pi 5; 260 closures
+  (Loop 161, Prox 99), all 4 sessions linked, graph 905; grid
+  /home/ubuntu/rtabmap-reprocess-range4_map.pgm (+ _4x.png). NOTE: reprocess's -g2 image is
+  flipped VERTICALLY vs rtabmap-export's and uses darker grays.
+- Side by side (/home/ubuntu/rtabmap-20261206-compare-range4.png): the thick walls (north foyer
+  wall, the top room) are about AS THICK at 4 m; the 4 m limit only costs coverage (ragged
+  study edges). Range hypothesis NOT supported; don't add Grid/RangeMax to the T2 command.
+- Status: thick-wall cause UNCONFIRMED. Ruled out: lidar extrinsic + turn smear (test B), grid
+  range (test C). Remaining explanation: ordinary small session-to-session pose residuals (cm /
+  fraction of a degree) that the occupancy grid accumulates as multiple copies. Walls ~10-20 cm
+  (2-4 cells at 5 cm); the map is usable for Nav2.
+  /home/ubuntu/rtabmap-reprocess-range4.db (1.05 GB) is an experiment, NOT a keeper; delete later.
 - 12-05 EKF vy fix HOLDS: 1 of 197 today neighbor links weak sideways (y_info 0.876 ~1 m),
   median y_info 4.6e3 (vs 92 degenerate in the 11-15 keeper).
