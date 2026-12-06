@@ -67,7 +67,16 @@ Startup at the dock, standing:
 - Where (script /tmp/claude-probe/db_closures.py, odom poses, distance from dock):
   0-1 m: CROSS1 19, CROSS2 10, new2 1 | 1-2 m: CROSS1 14, CROSS2 3, new2 1 | 2-3 m: new2 2 only.
   Today's farthest node 2.89 m from dock (yesterday's 2.20 m) though 21.8 m driven.
-  => HINGE confirmed: the far end (2-3 m, 184 nodes) is held only by closures near the dock +
-  2 weak in-session links = the thick doubled far wall + the bend/twist the user saw.
+  [First read as a "hinge" in the hallway -- WRONG, corrected below.]
+- CORRECTION (bag cross-check, after T3 Ctrl-C closed main_20261206-092557 cleanly):
+  /odometry/local path 10.9 m, farthest 2.89 m (x -1.63, y 2.38) at +431 s; RTAB-Map refined
+  links sum 11.2 m. Two independent sensors agree => the robot drove dock -> STUDY DOORWAY
+  (~3 m) -> dock, NOT down the hall (geometry per user: dock->doorway ~3 m, doorway->1/3 foyer
+  ~3 m, then ~6 m to the front door). Odometry truthful (no slip). RTAB-Map linked nodes in
+  every 30 s window of the drive (+210..+580 s) = no node dropout. Memory/Distance_travelled
+  21.8 m does NOT match either measurement (unexplained; don't trust that stat).
+  => Everything past the doorway in the map is LONG-RANGE lidar seen only from the doorway at
+  shallow angles = the thick far wall and the bent/twisted left side. Not a hinge; the hall and
+  foyer simply haven't been driven yet.
 - 12-05 EKF vy fix HOLDS: 1 of 197 today neighbor links weak sideways (y_info 0.876 ~1 m),
   median y_info 4.6e3 (vs 92 degenerate in the 11-15 keeper).
