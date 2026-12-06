@@ -15,8 +15,9 @@ The ROS 2 workspace and robot code are in a **separate** repo, `JHPHELAN/articub
 
 The authoritative orientation file is **`context.txt`** — now CANONICAL in **THIS**
 repo (JHPHELAN/stingray) at the repo root: `context.txt` (moved here 2026-10-17 from
-articubot_one so this Windows-local window can see it). A synced cc copy lives on the
-Pi at articubot_one `robots/stingray/context.txt` for Remote-SSH sessions. It covers
+articubot_one so this Windows-local window can see it). On the Pi this repo is checked out
+at `/home/ubuntu/stingray` (git pull FIRST there, then read); articubot_one
+`robots/stingray/context.txt` is only a pointer here, do not copy this file to it. It covers
 robot identity, the home LAN, hardware preflight, recovery, and the session rituals
 below. Prior session write-ups (handoff notes) are committed in **THIS** repo at
 `notes/NOTES-YYYY-MM-DD-*.md` — HankRearden is the note-exchange point. A Pi-local

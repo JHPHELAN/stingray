@@ -1,10 +1,10 @@
 NOTE (2026-10-17): CANONICAL COPY lives HERE, in the stingray repo
   (JHPHELAN/stingray) on HankRearden, and is pushed to GitHub. This is the
   VSCode entry point, so the HankRearden local window can now see it (no longer
-  "starts blind"). cc this file to Stingray's articubot_one
-  robots/stingray/context.txt when connected (that copy is a synced mirror for
-  Pi-side Remote-SSH sessions, not the master). Promoted out of articubot_one
-  on 2026-10-17.
+  "starts blind"). This is the ONLY copy: articubot_one robots/stingray/context.txt
+  is a 5-line POINTER to here (retired 2026-10-17) -- do NOT cc/mirror this file there.
+  On the Pi, read /home/ubuntu/stingray/context.txt (git pull first). Promoted out of
+  articubot_one on 2026-10-17.
 
 SCOPE of this file: context.txt holds ONLY stable facts -- hardware, software,
   environment, network, and standing procedures/rituals. Day-to-day activity,
@@ -21,8 +21,8 @@ Git repositories (2 separate GitHub repos, both owned by JHPHELAN):
   articubot_one  (git@github.com:JHPHELAN/articubot_one.git)
     The ROS2 workspace / robot code. Working branch: exploration.
     Local on Stingray Pi: /home/ubuntu/robot_ws/src/articubot_one
-    cc copy of this context.txt kept at robots/stingray/context.txt for Pi-side
-      Remote-SSH sessions (synced FROM the canonical in the stingray repo).
+    robots/stingray/context.txt is only a POINTER to the stingray repo's context.txt
+      (retired 2026-10-17); do not copy this file there.
     Session notes: canonical in the stingray repo notes/NOTES-YYYY-MM-DD-*.md;
       historically also robots/stingray/NOTES-*.md in articubot_one.
   stingray  (git@github.com:JHPHELAN/stingray.git)
@@ -36,7 +36,7 @@ Git repositories (2 separate GitHub repos, both owned by JHPHELAN):
 Where the AI gets oriented ("memory"):
   0. First: .github/copilot-instructions.md in the stingray repo (the OPEN/CLOSE rituals).
   1. This file: context.txt  (identity, LAN, hardware, rituals) — canonical in the
-     stingray repo on HankRearden; cc'd to articubot_one robots/stingray/context.txt on the Pi.
+     stingray repo on HankRearden; on the Pi at /home/ubuntu/stingray/context.txt (pull first).
   2. Skills library (Pi-local): /home/ubuntu/.copilot/skills
   3. Prior session notes: stingray repo notes/NOTES-*.md (NEWEST by date).
   There is no magic cross-machine AI memory. Orientation travels only via
@@ -44,7 +44,7 @@ Where the AI gets oriented ("memory"):
   knows nothing until it reads them.
 HankRearden workspaces (the Windows laptop):
   - Remote window: VSCode + Remote-SSH into the Stingray Pi. Workspace is
-    /home/ubuntu/robot_ws/... It sees the articubot_one cc copy + skills. Usual
+    /home/ubuntu/robot_ws/... It sees /home/ubuntu/stingray (this file) + skills. Usual
     AI session (e.g. the one that first wrote this block).
   - Local window: plain VSCode on Windows editing C:\...\stingray (the stingray
     doc repo). It NOW sees this canonical context.txt + .github/copilot-instructions.md

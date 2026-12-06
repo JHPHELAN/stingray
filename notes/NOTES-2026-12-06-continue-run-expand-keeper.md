@@ -303,5 +303,13 @@ Startup at the dock, standing:
   390-527). The Genesys hub + Unitek USB audio adapter are no longer in the USB tree (indicator
   sounds, if any, will be silent until the adapter is reconnected). Watch for freezes next session:
   journalctl -k | grep 'failed to get tx report' and journalctl -t wifi-watchdog.
+
+## Close-out
+- Pushed stingray main aeb8ac2..101f352 (notes + context.txt).
+- Mirror step SKIPPED on purpose: articubot_one robots/stingray/context.txt is a deliberate 5-line
+  POINTER (retired 2026-10-17), not a mirror. Fixed the stale "cc this file / synced mirror"
+  instructions in context.txt (top note, articubot_one entry, orientation item 1, HankRearden
+  workspaces) and .github/copilot-instructions.md to say "pointer only, do not copy; on the Pi
+  read /home/ubuntu/stingray after a pull". articubot_one untouched (no robot-code changes today).
 - 12-05 EKF vy fix HOLDS: 1 of 197 today neighbor links weak sideways (y_info 0.876 ~1 m),
   median y_info 4.6e3 (vs 92 degenerate in the 11-15 keeper).
