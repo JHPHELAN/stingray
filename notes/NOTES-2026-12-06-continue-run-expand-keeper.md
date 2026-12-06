@@ -1,0 +1,45 @@
+# NOTES 2026-12-06 — first continue-run on the 12-05 keeper (expand: hallway, then foyer)
+
+Machine: AI session on the Stingray Pi (Claude). Incremental crash-guard note; extended as the
+session continues.
+
+## SESSION ROUTINES — do these EVERY session (carry this block forward)
+### OPEN — "Read, Recall, Pull"
+1. READ: .github/copilot-instructions.md AND context.txt (both canonical in THIS repo root).
+   On the Pi: PULL FIRST, then read (notes are usually pushed from HankRearden, so the Pi copy
+   is stale until pulled). Pi path of this repo: /home/ubuntu/stingray.
+2. RECALL: read the NEWEST notes/NOTES-YYYY-MM-DD-*.md BY DATE, state back where we left off,
+   wait for the user to confirm. Skills are Pi-local (/home/ubuntu/.copilot/skills).
+3. PULL: git pull --ff-only on the repo(s) you'll touch (stingray main; articubot_one exploration).
+   NO cross-machine AI memory — orientation travels ONLY through committed files + Pi skills.
+### DURING — commit the day's note INCREMENTALLY as findings land (local commits as crash
+   guards; push at shutdown). Adopted 2026-11-30 after a lost-transcript session.
+### CLOSE — "Recap, Remember, Push"
+1. RECAP what changed and what was learned.
+2. REMEMBER: write/finish the day's notes/NOTES-*.md AND update context.txt (STABLE facts only).
+3. PUSH (notes/context -> JHPHELAN/stingray main; robot code -> JHPHELAN/articubot_one exploration).
+
+## Startup state
+- stingray main aeb8ac2 and articubot_one exploration: both up to date with origin, clean.
+  The old unpushed LD19 commit 4965735 is now on origin.
+- Live ~/.ros/rtabmap.db is byte-identical (cmp) to keeper
+  /home/ubuntu/rtabmap-final-20261205-1358.db (203 MB) = clean undo available.
+
+## Continue-run 1 (hallway out-and-back planned)
+T1: stingray.hardware.launch.py. T2 (09:21):
+  ros2 launch articubot_one rtabmap.launch.py rgb_topic:=/oak/rgb/image_rect
+  depth_topic:=/oak/stereo/image_raw camera_info_topic:=/oak/rgb/camera_info
+  odom_topic:=/odometry/local frame_id:=base_link approx_sync:=true qos:=2 localization:=false
+  delete_db_on_start:=false publish_tf_map:=true subscribe_scan:=true scan_topic:=/scan
+  rtabmap_args:="--RGBD/NeighborLinkRefining true --RGBD/ProximityBySpace true --Reg/Strategy 0
+  --Grid/FromDepth false --Grid/3D false --Grid/RayTracing true --Optimizer/Strategy 1"
+  (DEFAULT RGBD/OptimizeMaxError 3.0 — no veto workaround.)
+Startup at the dock, standing:
+- Benign WARNs: parameter migration Grid/FromDepth -> Grid/Sensor and Optimizer/Slam2D ->
+  Reg/Force3DoF; one startup TF/IMU interpolation WARN.
+- New session starts at node 791 (old map WM=201). "local map=1" = new session NOT yet joined to
+  the old map. LIVE LOCK SIGNAL right in the T2 console: local map jumps from 1 to ~200.
+- Closures DETECTED every ~1 s onto old nodes 365, 366 and 1 (node 1 = the 12-05 dock start), but
+  rejected "Not enough inliers N/20" (visual registration, Vis/MinInliers 20; best 19/20).
+  This is NOT the 12-05 OptimizeMaxError veto storm — recognition works, match strength is short.
+  Possible factor: morning light at 09:21 vs the map's ~13:00 afternoon light.
