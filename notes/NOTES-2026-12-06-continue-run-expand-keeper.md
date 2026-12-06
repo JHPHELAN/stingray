@@ -237,5 +237,33 @@ Startup at the dock, standing:
   fraction of a degree) that the occupancy grid accumulates as multiple copies. Walls ~10-20 cm
   (2-4 cells at 5 cm); the map is usable for Nav2.
   /home/ubuntu/rtabmap-reprocess-range4.db (1.05 GB) is an experiment, NOT a keeper; delete later.
+
+## Run 4 — hallway out and back (session 4) — survived a WiFi freeze; LiPo alarm at the end
+- T1 relaunched, T2 locked (local map=906=WM), T3 bags main_/events_20261206-131350, Rviz good.
+- 4TH WiFi firmware freeze mid-drive 13:15:07-13:16:19 (~70 s; flush-queue timeouts + tx-report
+  failures; failed auth to 7c:b3 and 7c:17; driver reload 13:16:03; back on 7c:17 at -46 dBm).
+  Freezes today: 10:30, 11:18, 12:22, 13:15 (~every 50 min). VSCode dropped again.
+  THIS time everything survived AND recovered: T1 drivers, rtabmap (db still being written), bags.
+  Checked via ssh rates: OAK rgb 5.0, depth 5.0, scan 9.9, odometry/local 20, /rtabmap/info 0.98
+  Hz => rtabmap processing normally; Rviz robot + scan on target. Continued the drive.
+  Rule: after a freeze, CHECK (rates incl. /rtabmap/info, Rviz) before writing the run off.
+  Rviz "waiting for slam_toolbox node configuration" = the SLAM Toolbox PANEL in the Rviz layout
+  (no slam_toolbox running; we use rtabmap) -- harmless.
+- User's Rviz read: reasonable. The walls at the stairway entry stick out too much (expected to
+  self-correct on later passes). The corner LEFT of the piano never gets delineated -- a glossy
+  porcelain vase there may be bouncing the lidar away (no return = unknown cells). Check the db.
+- LiPo alarm at the dock -> had to stop everything before lifting the robot. The terminals were
+  detached, but the user's Ctrl-C DID reach T2: rtabmap launch log 13:35:35 SIGINT, 13:35:38 a
+  2nd SIGINT ("again, ignoring") and rtabmap "process has died ... exit code -2" (killed
+  mid-shutdown). Live db last written 13:35:37, 1.31 GB, integrity ok. Session 4 = nodes
+  4353-5457: 254 linked nodes / 253 neighbor links (one unbroken chain, last linked 5382; the rest
+  = standing at the dock), closures to sessions 0/1/2/3 (global/proximity) 0/23, 10/18, 15/24,
+  5/23 = 118 cross + 6 within => run looks fully saved. Lesson: press Ctrl-C ONCE and wait for
+  "finished cleanly"; a 2nd Ctrl-C can kill rtabmap mid-save.
+- Stopping T1/T3 detached: `pkill -f "$PAT"` with the pattern inside the same bash command line
+  KILLED ITS OWN SHELL (pkill -f matches the shell's own command line) -- use explicit PIDs or the
+  [x]yz bracket trick. Drivers + bag recorders exited on SIGINT; the 2 launchers hung again
+  (defunct children) -> SIGTERM by PID. Clean slate; bag main_20261206-131350 has metadata.yaml.
+- NOT yet decided: keep run 4 as a keeper (export PNG + user review first).
 - 12-05 EKF vy fix HOLDS: 1 of 197 today neighbor links weak sideways (y_info 0.876 ~1 m),
   median y_info 4.6e3 (vs 92 degenerate in the 11-15 keeper).
