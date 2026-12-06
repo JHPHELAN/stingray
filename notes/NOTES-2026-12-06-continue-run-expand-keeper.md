@@ -47,3 +47,4 @@ Startup at the dock, standing:
 - LOCKED at the dock, standing still (~09:24, by node ~925): T2 settled to "local map=202,
   WM=202" (was local map=1) = the new session is joined to the old map. WM stays 202 while
   standing because RTAB-Map adds no new nodes until the robot moves.
+- Rviz (LinuxBox): live lidar scan congruent with the map walls = lock confirmed visually too.
