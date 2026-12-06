@@ -223,6 +223,15 @@ Session rituals:
       with RMW+CYCLONEDDS_URI set). WORKAROUND: have the agent run live-topic commands via
       `ssh ubuntu@192.168.68.66 '...'` (Pi to itself, key authorized, .bashrc has no interactive
       guard so remote commands get the full ROS env). Verified 2026-12-05.
+      STOPPING A DETACHED STACK (after a VSCode drop the terminals are gone but the processes run
+      on; learned 12-06): (1) rtabmap: ONE SIGINT by PID to the rtabmap_slam/rtabmap process,
+      then WAIT for it to exit (it saves the db); a 2nd SIGINT a few seconds later kills it
+      mid-save (exit code -2). If it ignores SIGINT it is hung (db mtime frozen) -> SIGTERM.
+      (2) bags: the launcher often ignores SIGINT -> send SIGINT straight to the `ros2 bag record`
+      children (they close the mcap + write metadata.yaml), then SIGTERM the stuck launcher.
+      (3) T1 drivers: SIGINT works; SIGTERM any stuck launcher by PID. NEVER run pkill -f with the
+      pattern inside the same bash command line: it matches and kills its own shell. Find PIDs
+      with ps + grep '[x]yz' (bracket trick) and kill by PID.
   LinuxBox the laptop
     Ubuntu 24.04
     ROS2 jazzy
@@ -301,8 +310,10 @@ Network:
       Genesys 05e3:0610 USB2 hub (bus 4) shared with a Unitek USB audio adapter; the OAK-D is on the
       same controller (bus 4 idle / bus 5 USB3); the LD19 cp210x is on the OTHER controller (bus 2).
       The OAK-D has its own power take-off from the 52Pi PD board (not Pi USB power). Since no
-      software changed, suspect the physical path: dongle, hub, cable, heat. Next test: dongle
-      straight into a Pi USB port (bypass the hub) + full power-off before the session. Software
+      software changed, suspect the physical path: dongle, hub, cable, heat. BYPASS TEST STARTED
+      end of 12-06 (15:06): dongle moved to a direct extension cable into a Pi USB2 port (bus 4
+      port 2, Genesys hub removed along with the Unitek audio adapter); link -37 dBm, 780 Mb/s.
+      If freezes stop over the next sessions, the hub was the cause. Software
       fix candidates: out-of-tree 88x2bu driver, newer kernel, or a different dongle.
   Study Deco -> TL-SG108 gigabit switch (wired) fans out to:
     LinuxBox at 192.168.68.99 (enp3s0f1). Roles: joystick, Rviz2, iperf3 -s (systemd, always on).

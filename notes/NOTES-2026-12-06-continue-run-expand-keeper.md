@@ -298,5 +298,10 @@ Startup at the dock, standing:
 - Hypotheses left: the physical path (dongle, hub, cable, heat) since no software changed;
   next test: dongle straight into a Pi USB port + a full power-off before the session.
   Software fallbacks: out-of-tree 88x2bu driver, newer kernel, a different dongle.
+- BYPASS TEST STARTED 15:06: user moved the dongle to a direct extension cable into a Pi USB2
+  port (now bus 4 port 2, no hub); re-associated to 7c:17 at -37 dBm, 780 Mb/s (was -46..-48,
+  390-527). The Genesys hub + Unitek USB audio adapter are no longer in the USB tree (indicator
+  sounds, if any, will be silent until the adapter is reconnected). Watch for freezes next session:
+  journalctl -k | grep 'failed to get tx report' and journalctl -t wifi-watchdog.
 - 12-05 EKF vy fix HOLDS: 1 of 197 today neighbor links weak sideways (y_info 0.876 ~1 m),
   median y_info 4.6e3 (vs 92 degenerate in the 11-15 keeper).
