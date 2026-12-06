@@ -268,6 +268,12 @@ Startup at the dock, standing:
   KILLED ITS OWN SHELL (pkill -f matches the shell's own command line) -- use explicit PIDs or the
   [x]yz bracket trick. Drivers + bag recorders exited on SIGINT; the 2 launchers hung again
   (defunct children) -> SIGTERM by PID. Clean slate; bag main_20261206-131350 has metadata.yaml.
-- NOT yet decided: keep run 4 as a keeper (export PNG + user review first).
+- PNG /home/ubuntu/rtabmap-20261206-hall4_4x.png (+ .pgm/.yaml; 200x149 = 10.0 x 7.45 m, was
+  7.2 x 7.45): the hallway is added to the right (~4.5 m of corridor, fairly straight single
+  walls) plus a room-like area below its near end (the stairway entry; ragged, sticks out);
+  study/foyer/entry unchanged.
+- User: keep it. NEW KEEPER = /home/ubuntu/rtabmap-final-20261206-1335.db (1.31 GB, cmp-identical
+  to the live db; 1335 = rtabmap's last write). Supersedes 1213 (kept as an archive with 1100,
+  0947 and the 12-05 keeper). Live ~/.ros/rtabmap.db = this map.
 - 12-05 EKF vy fix HOLDS: 1 of 197 today neighbor links weak sideways (y_info 0.876 ~1 m),
   median y_info 4.6e3 (vs 92 degenerate in the 11-15 keeper).
