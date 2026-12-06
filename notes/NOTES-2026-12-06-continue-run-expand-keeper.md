@@ -55,3 +55,7 @@ Startup at the dock, standing:
   yaw 1.04 deg = map vs odom agree within ~3 cm / 1 deg after the loop; NeighborLinkRefining
   variance 9.3e-7 (scan refinement working). Closure counts to come from the db after finalize.
   Probe gotcha: run it WITHOUT python3 -I (-I ignores PYTHONPATH, so rclpy isn't found).
+- Event bag save fired at the dock before stopping.
+- User's Rviz read: "still pretty good", BUT the far hall/foyer wall is THICKER on the right than
+  on the left (out vs back passes slightly misaligned = small angle), and the left side of the
+  map is bent down from orthogonal and/or the whole map is twisted a bit CCW.
