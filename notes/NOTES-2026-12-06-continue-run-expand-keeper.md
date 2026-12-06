@@ -48,3 +48,10 @@ Startup at the dock, standing:
   WM=202" (was local map=1) = the new session is joined to the old map. WM stays 202 while
   standing because RTAB-Map adds no new nodes until the robot moves.
 - Rviz (LinuxBox): live lidar scan congruent with the map walls = lock confirmed visually too.
+- DROVE dock -> hallway far end -> back to dock (slow, wall-side). Live /rtabmap/info at the
+  dock afterwards (read via ssh-to-self probe /tmp/claude-probe/rtab_stats.py):
+  Local_graph_size 399 >= Working_memory_size 389 = whole session still CONNECTED (no split);
+  WM 202 -> 389 (~187 new nodes); Distance_travelled 21.8 m; MapToBase x -0.0006 m, y 0.027 m,
+  yaw 1.04 deg = map vs odom agree within ~3 cm / 1 deg after the loop; NeighborLinkRefining
+  variance 9.3e-7 (scan refinement working). Closure counts to come from the db after finalize.
+  Probe gotcha: run it WITHOUT python3 -I (-I ignores PYTHONPATH, so rclpy isn't found).
