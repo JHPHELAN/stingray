@@ -94,5 +94,13 @@ Startup at the dock, standing:
   If ~1 m: the map is to scale; today's PNG top-left rectangle + top room = foyer/front door.
 - PNG: /home/ubuntu/rtabmap-20261206-doorway.pgm/.yaml/_4x.png (139x146 cells = 7.0 x 7.3 m;
   the 12-05 keeper was 5.5 x 5.7 m). Name says "doorway" from the wrong read; rename if kept.
+- RESOLVED: tape measure dock center -> French door threshold = 120 cm (4 ft); odom read ~1.0 m
+  passing it (stills only every 10 s, so within timing slop). => Wheels/EKF/lidar are to SCALE;
+  the house distances are shorter than the 3+3+6 m estimate. The foyer + front door ARE in
+  today's map (top-left rectangle + top room). User: the PNG "looks just like the Rviz2 picture".
+  So the original closure-location read stands after all: the foyer (out past ~2 m) has CROSS
+  closures only near the study (0-2 m) and just 2-4 in-session proximity closures tying the
+  outbound and return foyer passes = a HINGE -> thick front-door wall + bend/CCW twist.
+  Remedy per 11-15 (proven): a corrective close-a-loop drive through the foyer.
 - 12-05 EKF vy fix HOLDS: 1 of 197 today neighbor links weak sideways (y_info 0.876 ~1 m),
   median y_info 4.6e3 (vs 92 degenerate in the 11-15 keeper).
