@@ -102,5 +102,8 @@ Startup at the dock, standing:
   closures only near the study (0-2 m) and just 2-4 in-session proximity closures tying the
   outbound and return foyer passes = a HINGE -> thick front-door wall + bend/CCW twist.
   Remedy per 11-15 (proven): a corrective close-a-loop drive through the foyer.
+- CHECKPOINT KEEPER saved: /home/ubuntu/rtabmap-final-20261206-0947.db (616 MB, cmp-identical to
+  the live db; study + foyer to the front door, with the foyer hinge). Undo point for the
+  corrective run. The 12-05 keeper /home/ubuntu/rtabmap-final-20261205-1358.db stays untouched.
 - 12-05 EKF vy fix HOLDS: 1 of 197 today neighbor links weak sideways (y_info 0.876 ~1 m),
   median y_info 4.6e3 (vs 92 degenerate in the 11-15 keeper).
