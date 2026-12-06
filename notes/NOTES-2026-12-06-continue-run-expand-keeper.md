@@ -253,13 +253,17 @@ Startup at the dock, standing:
   self-correct on later passes). The corner LEFT of the piano never gets delineated -- a glossy
   porcelain vase there may be bouncing the lidar away (no return = unknown cells). Check the db.
 - LiPo alarm at the dock -> had to stop everything before lifting the robot. The terminals were
-  detached, but the user's Ctrl-C DID reach T2: rtabmap launch log 13:35:35 SIGINT, 13:35:38 a
-  2nd SIGINT ("again, ignoring") and rtabmap "process has died ... exit code -2" (killed
-  mid-shutdown). Live db last written 13:35:37, 1.31 GB, integrity ok. Session 4 = nodes
+  detached and the user did NOT press Ctrl-C, yet the rtabmap launch log shows 13:35:35 SIGINT
+  ("user interrupted with ctrl-c"), 13:35:38 a 2nd SIGINT ("again, ignoring") and rtabmap
+  "process has died ... exit code -2" (killed mid-shutdown). My kill came later ("No such
+  process"). SENDER UNKNOWN -- suspect VSCode's terminal host tearing down the orphaned terminal
+  after the reconnect. Live db last written 13:35:37, 1.31 GB, integrity ok. Session 4 = nodes
   4353-5457: 254 linked nodes / 253 neighbor links (one unbroken chain, last linked 5382; the rest
   = standing at the dock), closures to sessions 0/1/2/3 (global/proximity) 0/23, 10/18, 15/24,
-  5/23 = 118 cross + 6 within => run looks fully saved. Lesson: press Ctrl-C ONCE and wait for
-  "finished cleanly"; a 2nd Ctrl-C can kill rtabmap mid-save.
+  5/23 = 118 cross + 6 within => run looks fully saved. Lesson: a 2nd SIGINT a few seconds after
+  the 1st kills rtabmap mid-save; after a VSCode drop, stop rtabmap deliberately (one SIGINT by
+  PID, then wait) before reconnecting/closing old terminals.
+- All 3 LiPos used up; Stormy on bench power.
 - Stopping T1/T3 detached: `pkill -f "$PAT"` with the pattern inside the same bash command line
   KILLED ITS OWN SHELL (pkill -f matches the shell's own command line) -- use explicit PIDs or the
   [x]yz bracket trick. Drivers + bag recorders exited on SIGINT; the 2 launchers hung again
