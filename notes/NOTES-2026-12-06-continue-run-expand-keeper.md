@@ -139,10 +139,17 @@ Startup at the dock, standing:
 ## Run 3 attempt (bedroom/bath entry loop) — ABORTED by a WiFi dongle drop; rtabmap HUNG
 - T2 locked (local map=606=WM), T3 bags (main_/events_20261206-111651), Rviz OK. Before driving,
   VSCode lost the Pi AGAIN (2nd time today).
-- ROOT CAUSE of the drop (kernel log): 11:18:55 wlxUSB tried to ROAM to another Deco
-  (34:60:f9:5d:7b:c7) -> "rtw_8822bu: failed to get tx report from firmware" x3 -> auth timed out;
-  11:19:24 rtw_8822bu driver deregistered + USB reset; 11:19:40 re-associated to 34:60:f9:5d:7c:17,
-  same IP 192.168.68.66, signal -47 dBm. ~45 s with no network.
+- ROOT CAUSE of the drop (kernel log, CORRECTED after reading the full log): NOT a roam. The
+  rtw_8822bu dongle FIRMWARE stops transmitting FIRST ("timed out to flush queue 1" 11:18:30, then
+  "failed to get tx report from firmware" every ~2 s); only AFTER the link is dead does it try
+  another Deco (34:60:f9:5d:7b:c7, auth timed out). 11:19:24 rtw_8822bu driver deregistered +
+  USB reset (something on the Pi unloads/reloads the driver -- identify what); 11:19:40
+  re-associated to 34:60:f9:5d:7c:17, same IP 192.168.68.66, signal -47 dBm. ~70 s down.
+  The ~10:30 (1st) VSCode drop had the SAME signature: tx-report failures 10:30:44-10:30:58,
+  driver deregistered 10:31:01, failed auth to 34:60:f9:5d:7c:b3, USB reset 10:31:10,
+  re-associated to 7c:17 at 10:31:25. It hit right as T2 was being relaunched, so T2 never
+  started (nothing was running when checked). Two firmware TX hangs ~48 min apart, robot docked
+  both times, strong signal => dongle/driver problem, not coverage or roaming.
 - Effects: Cyclone DDS sends even Pi-LOCAL traffic via 192.168.68.66 (unicast peers), so T1 logged
   "ddsi_udp_conn_write to udp/192.168.68.66:7429 failed with retcode -1" during the outage.
   Afterwards the drivers recovered (scan 9.89 Hz on the Pi AND on LinuxBox; joystick -> indicators
@@ -157,8 +164,9 @@ Startup at the dock, standing:
 - Live db: junk session moved aside to ~/.ros/rtabmap-scrap-20261206-1141.db; keeper 1100 copied
   back to ~/.ros/rtabmap.db (cmp identical).
 - LESSONS: (1) After any WiFi drop mid-run, assume rtabmap is hung: check the db mtime + Rviz map,
-  and restart the stack rather than drive. (2) The rtw88 dongle firmware can hang while ROAMING
-  between Decos; consider locking wlxUSB to one AP (BSSID) for mapping, and check whether the
-  ~10:35 disconnect was the same signature.
+  and restart the stack rather than drive. (2) The rtw88 dongle firmware hangs on TX (~every
+  48 min today); locking to one AP would NOT help. Options for later: find what reloads the
+  driver; try the out-of-tree 88x2bu driver or a different dongle; make Pi-local DDS traffic
+  not depend on the WiFi IP so rtabmap survives a drop.
 - 12-05 EKF vy fix HOLDS: 1 of 197 today neighbor links weak sideways (y_info 0.876 ~1 m),
   median y_info 4.6e3 (vs 92 degenerate in the 11-15 keeper).
