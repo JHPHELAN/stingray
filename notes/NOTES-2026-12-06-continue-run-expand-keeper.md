@@ -78,5 +78,21 @@ Startup at the dock, standing:
   => Everything past the doorway in the map is LONG-RANGE lidar seen only from the doorway at
   shallow angles = the thick far wall and the bent/twisted left side. Not a hinge; the hall and
   foyer simply haven't been driven yet.
+- CORRECTION 2 (camera stills prove it): the "doorway only" read above is WRONG. The 40 stills
+  from the drive window (+209..+599 s, extracted to /tmp/claude-probe/stills/contact.jpg) show
+  the robot DID drive dock -> French door (+239) -> foyer piano/vase/rug (+259..+309) -> right up
+  to the dark wooden FRONT DOOR (+339..+369) -> turn along wall -> back past piano/rug -> study
+  storage bins (+529..+569) -> dock (+579). The user was right.
+  The bag shows the only driving was +210..+590 s (09:29:27-09:35:47); zero cmd_vel / wheel /
+  gyro activity after that.
+  Raw wheel odom /diff_cont/odom 10.92 m path, front door 2.59 m from dock; EKF /odometry/local
+  10.93 m, 2.81 m => EKF and the 12-05 vy edit are NOT the problem; wheels, EKF and lidar-refined
+  links (11.2 m) all agree. Open question: is the house smaller than the user's estimate
+  (dock->doorway 3 m, ->1/3 foyer 3 m, ->front door 6 m), or are wheels+lidar under-reporting?
+  Stills at the dock show the French door ~1 m away and odom reads 1.0 m passing it.
+  PENDING: tape-measure dock -> French door threshold (odom says ~1 m).
+  If ~1 m: the map is to scale; today's PNG top-left rectangle + top room = foyer/front door.
+- PNG: /home/ubuntu/rtabmap-20261206-doorway.pgm/.yaml/_4x.png (139x146 cells = 7.0 x 7.3 m;
+  the 12-05 keeper was 5.5 x 5.7 m). Name says "doorway" from the wrong read; rename if kept.
 - 12-05 EKF vy fix HOLDS: 1 of 197 today neighbor links weak sideways (y_info 0.876 ~1 m),
   median y_info 4.6e3 (vs 92 degenerate in the 11-15 keeper).
