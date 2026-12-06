@@ -43,3 +43,7 @@ Startup at the dock, standing:
   rejected "Not enough inliers N/20" (visual registration, Vis/MinInliers 20; best 19/20).
   This is NOT the 12-05 OptimizeMaxError veto storm — recognition works, match strength is short.
   Possible factor: morning light at 09:21 vs the map's ~13:00 afternoon light.
+- T3 bags started (stingray_bags.launch.py).
+- LOCKED at the dock, standing still (~09:24, by node ~925): T2 settled to "local map=202,
+  WM=202" (was local map=1) = the new session is joined to the old map. WM stays 202 while
+  standing because RTAB-Map adds no new nodes until the robot moves.
