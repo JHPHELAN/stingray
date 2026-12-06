@@ -135,5 +135,30 @@ Startup at the dock, standing:
   (867 MB, cmp-identical to the live db; image /home/ubuntu/rtabmap-20261206-foyer2_4x.png).
   Supersedes the 0947 checkpoint and the 12-05 keeper (both kept as archives).
   Live ~/.ros/rtabmap.db = this map, ready for continue-runs.
+
+## Run 3 attempt (bedroom/bath entry loop) — ABORTED by a WiFi dongle drop; rtabmap HUNG
+- T2 locked (local map=606=WM), T3 bags (main_/events_20261206-111651), Rviz OK. Before driving,
+  VSCode lost the Pi AGAIN (2nd time today).
+- ROOT CAUSE of the drop (kernel log): 11:18:55 wlxUSB tried to ROAM to another Deco
+  (34:60:f9:5d:7b:c7) -> "rtw_8822bu: failed to get tx report from firmware" x3 -> auth timed out;
+  11:19:24 rtw_8822bu driver deregistered + USB reset; 11:19:40 re-associated to 34:60:f9:5d:7c:17,
+  same IP 192.168.68.66, signal -47 dBm. ~45 s with no network.
+- Effects: Cyclone DDS sends even Pi-LOCAL traffic via 192.168.68.66 (unicast peers), so T1 logged
+  "ddsi_udp_conn_write to udp/192.168.68.66:7429 failed with retcode -1" during the outage.
+  Afterwards the drivers recovered (scan 9.89 Hz on the Pi AND on LinuxBox; joystick -> indicators
+  worked), but RTAB-Map was HUNG: no map/TF to Rviz (even a restarted Rviz sat "waiting"), the db
+  never written after 11:19:07, and it IGNORED SIGINT for 180 s.
+  The processes SURVIVED the VSCode disconnect (orphaned, terminals blank); after the 1st
+  disconnect (~10:35) everything had died instead.
+- Clean stop by signal (terminals gone): the bags launcher ignored SIGINT, so SIGINT went directly
+  to the ros2 bag record children (bag closed, metadata.yaml written), then SIGTERM to the stuck
+  launcher. rtabmap: SIGTERM worked (wrote db 11:41:56). T1 + indicators_node: SIGINT worked.
+  Clean slate verified.
+- Live db: junk session moved aside to ~/.ros/rtabmap-scrap-20261206-1141.db; keeper 1100 copied
+  back to ~/.ros/rtabmap.db (cmp identical).
+- LESSONS: (1) After any WiFi drop mid-run, assume rtabmap is hung: check the db mtime + Rviz map,
+  and restart the stack rather than drive. (2) The rtw88 dongle firmware can hang while ROAMING
+  between Decos; consider locking wlxUSB to one AP (BSSID) for mapping, and check whether the
+  ~10:35 disconnect was the same signature.
 - 12-05 EKF vy fix HOLDS: 1 of 197 today neighbor links weak sideways (y_info 0.876 ~1 m),
   median y_info 4.6e3 (vs 92 degenerate in the 11-15 keeper).
