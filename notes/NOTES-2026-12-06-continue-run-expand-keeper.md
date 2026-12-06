@@ -168,5 +168,31 @@ Startup at the dock, standing:
   48 min today); locking to one AP would NOT help. Options for later: find what reloads the
   driver; try the out-of-tree 88x2bu driver or a different dongle; make Pi-local DDS traffic
   not depend on the WiFi IP so rtabmap survives a drop.
+
+## Run 3 (retry) — bedroom/bath entry loop — SUCCESS, NEW KEEPER
+- Relaunched T1 ("Driver ready!", indicators restarted), T2 locked (local map=606=WM), T3 bags
+  ("Topics discovery stopped" = all topics found; normal), Rviz good. No WiFi drop this run.
+- Drive: dock -> across the open hall (no wall to follow there) -> into the bedroom/bath entry ->
+  turned at the far end -> out the other side -> foyer -> dock. Event save fired.
+- User's Rviz read: thick at the EAST end of the north foyer wall, otherwise reasonable.
+- Finalize: "done! (1000 MB)", finished cleanly, local map=905=WM. integrity ok.
+  Session 3 = nodes 3622-4352. Closures (global/proximity): 3<->0 24/29, 3<->1 36/27,
+  3<->2 19/31, within 3 0/4 => 166 cross closures.
+  By distance from dock: 0-1 m 14/36; 1-2 m 32/28; 2-3 m (foyer) 29/22 (+3 within) -- was 13
+  after run 2; 3-4 m (inside the entry) 4/1 -- was 0; 4-5 m (far end by the closed doors,
+  28 nodes) still 0 (a short dead end of closed doors gives little to recognize).
+  0 of 299 neighbor links degenerate (min y_info 1.75).
+- PNG /home/ubuntu/rtabmap-20261206-entry3_4x.png (+ .pgm/.yaml; 144x149 = 7.2 x 7.45 m); user:
+  matches Rviz2. Entry more filled in and connected, BUT several walls are THICKER than after
+  run 2 (north foyer wall, the top room, a smudge near the French door).
+- KEY INSIGHT: 166 MORE closures did NOT sharpen the thick walls; each pass adds its own slightly
+  offset copy. => the thick walls are SYSTEMATIC scan-placement error, not missing closures.
+  Suspects: (a) lidar extrinsic error in the URDF (yaw or x/y offset of base_laser), (b) the
+  known turning smear (scan stamped at the end of the revolution). More mapping won't fix it;
+  test next session.
+- User: "Keep the map, it's good enough." NEW KEEPER = /home/ubuntu/rtabmap-final-20261206-1213.db
+  (1.05 GB, cmp-identical to the live db; actually saved by rtabmap at 12:05, the name is just a
+  label). Supersedes 1100 (kept as an archive along with 0947 and the 12-05 keeper).
+  Live ~/.ros/rtabmap.db = this map.
 - 12-05 EKF vy fix HOLDS: 1 of 197 today neighbor links weak sideways (y_info 0.876 ~1 m),
   median y_info 4.6e3 (vs 92 degenerate in the 11-15 keeper).
