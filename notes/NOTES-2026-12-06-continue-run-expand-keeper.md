@@ -59,3 +59,15 @@ Startup at the dock, standing:
 - User's Rviz read: "still pretty good", BUT the far hall/foyer wall is THICKER on the right than
   on the left (out vs back passes slightly misaligned = small angle), and the left side of the
   map is bent down from orthogonal and/or the whole map is twisted a bit CCW.
+- FINALIZED: Ctrl-C T2 -> "Saving database...done! (587 MB)", finished cleanly (no SIGTERM
+  escalation). sqlite3 integrity_check = ok.
+- Link counts (halved; old = nodes <791, new = today's 791+):
+  CROSS today<->old: 33 global (type 1) + 13 proximity (type 2) = well fused to the 12-05 map.
+  WITHIN today: 0 global + 4 proximity = return pass barely tied to the outbound pass.
+- Where (script /tmp/claude-probe/db_closures.py, odom poses, distance from dock):
+  0-1 m: CROSS1 19, CROSS2 10, new2 1 | 1-2 m: CROSS1 14, CROSS2 3, new2 1 | 2-3 m: new2 2 only.
+  Today's farthest node 2.89 m from dock (yesterday's 2.20 m) though 21.8 m driven.
+  => HINGE confirmed: the far end (2-3 m, 184 nodes) is held only by closures near the dock +
+  2 weak in-session links = the thick doubled far wall + the bend/twist the user saw.
+- 12-05 EKF vy fix HOLDS: 1 of 197 today neighbor links weak sideways (y_info 0.876 ~1 m),
+  median y_info 4.6e3 (vs 92 degenerate in the 11-15 keeper).
