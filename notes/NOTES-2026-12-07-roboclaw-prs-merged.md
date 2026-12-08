@@ -44,3 +44,21 @@ All squash-merged 2026-12-07, in this order:
 - Merged #4 also differs (better): scale/offset applied only after a SUCCESSFUL main-battery read.
 - Pi state before the switch: roboclaw_driver on branch local/stingray a2bb76e (TwistStamped +
   battery calibration + Stormy config) plus the uncommitted vy covariance line.
+
+## Switch to upstream main (Jazzy)
+- set_logic_battery_voltage_limits (new in #2, default false): when true the driver writes RoboClaw
+  Command 58 (logic limits 0-14.0 V) at every startup. No record of a "Logic Voltage High" error on
+  Stormy (notes, context.txt, configs, ~/.ros/log) => left FALSE. #2 also changed stop() to duty 0
+  (motors free / coast) instead of speed 0 (PID hold) -- watch for creep in the dock or on a slope.
+- vy line stashed (stash@{0} "12-07 vy covariance line (now upstream #5)") -- identical to #5.
+- New branch local/stingray-v2 = upstream/main 1364c10 + Stormy's config/motor_driver.yaml
+  (copied from local/stingray). local/stingray kept as the backup.
+- Config edits (both files now byte-identical):
+  articubot_one robots/stingray/config/roboclaw.yaml AND roboclaw_driver config/motor_driver.yaml:
+  added use_stamped_cmd_vel: true + set_logic_battery_voltage_limits: false after device_timeout.
+  motor_driver.yaml ALSO had a DUPLICATE "MAIN BATTERY VOLTAGE CALIBRATION" block that reset
+  main_battery_offset to 0.0 after the -1.525 bench cal (preflight-only file) -- duplicate removed.
+- colcon build --packages-select roboclaw_driver articubot_one: CLEAN on Jazzy (37 s), no warnings.
+  Mike's Lyrical changes (target_link_libraries, tf2 .hpp headers) are Jazzy-compatible: both
+  .hpp headers exist in /opt/ros/jazzy. Installed configs verified to carry the new lines.
+- NEXT: bench test, Stormy high-centered on bench power (isolated driver preflight).
