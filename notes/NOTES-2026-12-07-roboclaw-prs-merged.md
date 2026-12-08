@@ -61,4 +61,21 @@ All squash-merged 2026-12-07, in this order:
 - colcon build --packages-select roboclaw_driver articubot_one: CLEAN on Jazzy (37 s), no warnings.
   Mike's Lyrical changes (target_link_libraries, tf2 .hpp headers) are Jazzy-compatible: both
   .hpp headers exist in /opt/ros/jazzy. Installed configs verified to carry the new lines.
-- NEXT: bench test, Stormy high-centered on bench power (isolated driver preflight).
+- BENCH TEST (Stormy high-centered, bench PSU 15.00 V through a Schottky diode to the input bus that
+  feeds both the RoboClaw and the 52Pi board), isolated driver per the context.txt preflight
+  (preflight motor_driver.yaml, -r cmd_vel:=diff_cont/cmd_vel -r odom:=diff_cont/odom): ALL PASS.
+  Params loaded: use_stamped_cmd_vel true, set_logic_battery_voltage_limits false,
+  main_battery_offset -1.525 (duplicate block gone). Connected, "USB Roboclaw 2x7a v4.2.8",
+  "initialized successfully". /diff_cont/odom 30.0 Hz (std dev <2 ms). twist.covariance [0], [7],
+  [35] all 0.1 (= #5 live). Motion: ros2 topic pub -r 30 TwistStamped x=0.1 for ~1.7 s -> both
+  wheels forward ~1/2 turn (= 0.1 m/s on 0.0615 m wheels), clean stop, no new errors.
+  Battery reads 14.18 V on the 15.00 V bench supply: bus voltage after the Schottky drop (the 09-04
+  cal was against a bus voltmeter) -- not a fault.
+- NEW (from #2's logging): 5 WARNs in the first ~0.5 s after startup, then none:
+  "RoboClaw ERROR: 0x80058000 [M1 Over Current Warning, Main Voltage High Warning,
+  UNKNOWN:0x80008000] currents: M1=0.00A M2=0.00A". Startup transient; the old driver never printed
+  the status word without do_debug, so it may always have been there. Decode is suspect (overcurrent
+  at 0 A; bits 0x8000 + 0x80000000 unknown; #2 itself notes the v5.7 vs v6.0 manuals disagree).
+  Possible feedback for Mike; not blocking.
+- Process note: the agent's ssh-to-self nohup launch never returned (ssh held open by the node);
+  the user prefers to run live robot tests in their own terminal and paste the output back.
