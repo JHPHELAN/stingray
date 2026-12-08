@@ -77,5 +77,7 @@ All squash-merged 2026-12-07, in this order:
   the status word without do_debug, so it may always have been there. Decode is suspect (overcurrent
   at 0 A; bits 0x8000 + 0x80000000 unknown; #2 itself notes the v5.7 vs v6.0 manuals disagree).
   Possible feedback for Mike; not blocking.
+  User's read: the RoboClaw reporting before it has settled at power-up. IGNORE them; at most
+  mention it to Mike as a comment.
 - Process note: the agent's ssh-to-self nohup launch never returned (ssh held open by the node);
   the user prefers to run live robot tests in their own terminal and paste the output back.
