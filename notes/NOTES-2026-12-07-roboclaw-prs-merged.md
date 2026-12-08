@@ -81,3 +81,15 @@ All squash-merged 2026-12-07, in this order:
   mention it to Mike as a comment.
 - Process note: the agent's ssh-to-self nohup launch never returned (ssh held open by the node);
   the user prefers to run live robot tests in their own terminal and paste the output back.
+
+## Commits + pushes
+- stingray main 6d03afa..3133315 (this note). articubot_one exploration 2069270..b5d1ef8
+  (roboclaw.yaml: use_stamped_cmd_vel true, set_logic_battery_voltage_limits false).
+  roboclaw_driver local/stingray-v2 cf2688e pushed as a NEW branch to the JHPHELAN fork (Stormy-only
+  config on top of Mike's 1364c10; NOT a PR). local/stingray kept as the backup.
+- Confirmed: stingray.hardware.launch.py -> stingray.drive.launch.py reads articubot_one
+  robots/stingray/config/roboclaw.yaml, remaps cmd_vel -> diff_cont/cmd_vel, odom -> diff_cont/odom.
+
+## Drive test (battery, from the dock)
+- T1 ros2 launch articubot_one stingray.hardware.launch.py + joystick on LinuxBox: user reports
+  DRIVE SUCCESSFUL. Mike's upstream roboclaw_driver main is now Stormy's production driver on Jazzy.
