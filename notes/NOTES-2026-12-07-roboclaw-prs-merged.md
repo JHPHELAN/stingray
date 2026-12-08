@@ -93,3 +93,22 @@ All squash-merged 2026-12-07, in this order:
 ## Drive test (battery, from the dock)
 - T1 ros2 launch articubot_one stingray.hardware.launch.py + joystick on LinuxBox: user reports
   DRIVE SUCCESSFUL. Mike's upstream roboclaw_driver main is now Stormy's production driver on Jazzy.
+
+## WiFi dongle bypass check (dongle on a direct extension cable into a Pi USB2 port since 12-06 15:06)
+- Previous boot (ended 12-06 19:37): 0 "failed to get tx report", 0 wifi-watchdog entries after 15:06.
+- This boot (~2 h, ~18:57-21:00): 0 tx-report failures, 0 flush-queue timeouts, 0 watchdog entries.
+- => ~6.5 h, 0 freezes since the move (vs 5 freezes in ~5 h on 12-06 before it). ENCOURAGING but
+  NOT proof: the 12-06 freezes came with the full stack streaming (OAK + rtabmap + bags); since the
+  move the Pi has been mostly idle. Prove it with a loaded mapping session of >= 1 h. Live check:
+  journalctl -k --since today | grep -c 'failed to get tx report'
+
+## Close-out (Recap)
+- Mike merged all four of our roboclaw_driver PRs (#5 vy covariance, #3 TwistStamped opt-in, #4
+  battery cal, #2 logic-battery fix) plus his own #6 (Lyrical build). Upstream main builds and runs
+  on Jazzy; Stormy now runs it (branch local/stingray-v2) and passed bench + full-stack drive tests.
+- Learned: upstream #3 is OPT-IN -- Stormy NEEDS use_stamped_cmd_vel: true or the driver ignores
+  cmd_vel. The old preflight motor_driver.yaml had been silently cancelling the -1.525 V battery cal.
+- Open / later: drop stash@{0} in roboclaw_driver (vy line, now upstream); maybe comment to Mike
+  on the startup status-word warnings; local/stingray branch can retire once v2 has a few runs;
+  WiFi loaded-run proof; wr_event_bag issue #1 and ldlidar_sl_ros2 issue #3 status not checked today.
+- context.txt updated (RoboClaw driver block, EKF-fix reference, WiFi bypass status).

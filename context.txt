@@ -70,6 +70,21 @@ Session rituals:
     wheel separation 0.26 m
     ros2 launch articubot_one stingray.launch.py
     RoboClaw 2x7a V5c firmware 4.2.8
+      Driver: Mike Wimble's roboclaw_driver UPSTREAM main (since 2026-12-07, when Mike merged our
+      PRs #2 logic-battery fix, #3 TwistStamped, #4 battery cal, #5 vy covariance; his #6 targets
+      Lyrical but builds and runs fine on Jazzy). Pi: /home/ubuntu/robot_ws/src/roboclaw_driver,
+      branch local/stingray-v2 = upstream/main + Stormy's config/motor_driver.yaml (only change).
+      Remotes: origin = JHPHELAN fork (https), upstream = wimblerobotics. Old local/stingray =
+      backup only. Pull Mike's updates: git fetch upstream && git merge upstream/main (on v2).
+      REQUIRED: use_stamped_cmd_vel: true (upstream default false = plain Twist; Stormy's stack sends
+      TwistStamped, so without it the driver ignores cmd_vel and the robot won't drive).
+      set_logic_battery_voltage_limits: false (true writes 0-14 V logic limits to the RoboClaw at
+      every startup; only if "Logic Voltage High" ever appears). Full stack reads articubot_one
+      robots/stingray/config/roboclaw.yaml; the preflight reads roboclaw_driver config/motor_driver.yaml;
+      keep the two byte-identical. The driver now logs "RoboClaw ERROR: 0x80058000 ..." ~5 times in
+      the first 0.5 s after startup = the RoboClaw settling at power-up; IGNORE (any later ones are real).
+      Main battery reading is BUS voltage after the bench-supply Schottky diode (15.00 V PSU ->
+      ~14.2 V reported); cal main_battery_offset -1.525 (09-04).
     Pololu 50:1 12V 64 CPR encoder = 3200 count/revolution
     RIGHT WHEEL — intermittent "circling / pivoting around the right wheel": occasionally the
       robot pivots around the right wheel mid-drive (aborted a run 2026-10-19 and the first
@@ -163,7 +178,7 @@ Session rituals:
       RGBD/OptimizeMaxError check (ratio = slide / x stddev, e.g. 4.28 m / 0.24 m = 17.5) then
       vetoed EVERY new closure. (Earlier "1 mm overconfident edge" diagnosis was WRONG; the 0.001
       in the WARN is the z/roll/pitch clamp.) FIX: ekf_odom_params.yaml odom0_config vy=true, and
-      roboclaw_driver twist.covariance[7] = 0.1 (local change, Mike's repo). Verified: EKF vy
+      roboclaw_driver twist.covariance[7] = 0.1 (now upstream: Mike merged PR #5 2026-12-07). Verified: EKF vy
       variance = vx = 0.046, flat. With the fix, a FRESH map at the DEFAULT OptimizeMaxError
       (3.0, no workaround needed) has 0 degenerate links, 30 global + 14 proximity closures.
       CURRENT KEEPER (2026-12-06) = /home/ubuntu/rtabmap-final-20261206-1335.db (1.31 GB,
@@ -313,7 +328,9 @@ Network:
       software changed, suspect the physical path: dongle, hub, cable, heat. BYPASS TEST STARTED
       end of 12-06 (15:06): dongle moved to a direct extension cable into a Pi USB2 port (bus 4
       port 2, Genesys hub removed along with the Unitek audio adapter); link -37 dBm, 780 Mb/s.
-      If freezes stop over the next sessions, the hub was the cause. Software
+      If freezes stop over the next sessions, the hub was the cause. Status 12-07: 0 freezes in
+      ~6.5 h since the move (vs 5 in ~5 h before) BUT mostly idle; still needs a loaded mapping run
+      (>= 1 h, full stack) to prove it. Check: journalctl -k --since today | grep -c 'failed to get tx report' Software
       fix candidates: out-of-tree 88x2bu driver, newer kernel, or a different dongle.
   Study Deco -> TL-SG108 gigabit switch (wired) fans out to:
     LinuxBox at 192.168.68.99 (enp3s0f1). Roles: joystick, Rviz2, iperf3 -s (systemd, always on).
