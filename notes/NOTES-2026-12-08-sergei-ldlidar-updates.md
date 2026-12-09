@@ -1,0 +1,43 @@
+# NOTES 2026-12-08 — Sergei's updates: ldlidar_sl_ros2 issue #3 response (+ a second repo update)
+
+Machine: AI session on HankRearden (Claude), working on the Pi over ssh. Incremental crash-guard
+note; extended as the session continues. No mapping runs today (user decision).
+
+## SESSION ROUTINES — do these EVERY session (carry this block forward)
+### OPEN — "Read, Recall, Pull"
+1. READ: .github/copilot-instructions.md AND context.txt (both canonical in THIS repo root).
+   On the Pi: PULL FIRST, then read. Pi path of this repo: /home/ubuntu/stingray.
+2. RECALL: read the NEWEST notes/NOTES-YYYY-MM-DD-*.md BY DATE, state back where we left off,
+   wait for the user to confirm. Skills are Pi-local (/home/ubuntu/.copilot/skills).
+3. PULL: git pull --ff-only on the repo(s) you'll touch (stingray main; articubot_one exploration).
+### DURING — commit the day's note INCREMENTALLY as findings land (local commits as crash guards).
+### CLOSE — "Recap, Remember, Push"
+1. RECAP. 2. REMEMBER: finish this note AND update context.txt (stable facts only).
+3. PUSH (notes/context -> JHPHELAN/stingray main; robot code -> JHPHELAN/articubot_one exploration).
+
+## Startup state
+- stingray main pulled 6f4e483 -> 57671bc (12-05/12-06/12-07 notes + context.txt).
+
+## Sergei answered ldlidar_sl_ros2 issue #3 (2026-12-08 19:41Z)
+https://github.com/slgrobotics/ldlidar_sl_ros2/issues/3 (still open). His changes on master 1cd09d2
+(5 commits after our base 684c07d):
+- beam_count_tolerance: new STARTUP parameter, default 5, range 1..30, exclusive cutoff. 30 = our
+  local workaround. Baseline is STILL locked after the ~2 s warm-up (no rolling average). Startup
+  log now prints "Average beam count: N (min, max, n_samples)"; drop WARN shows the cutoff.
+  Sergei still thinks the drift is a hardware issue (head RPM not stabilizing).
+- Scan timing: header.stamp = estimated acquisition time of the FIRST published range bin (not the
+  publish time). time_increment derived from the captured revolution; NEGATIVE when the array runs
+  backward in acquisition time (Seggy: median scan_time 100.56 ms, time_increment -201.3 us).
+- range_min / range_max are parameters again (defaults 0.1 / 12.0 m; 0.01 m margin inside each).
+- New range semantics (REP-117 style): no echo (distance 0) -> +Inf; nonzero return below range_min
+  -> -Inf; empty bins, cropped angles, filter-rejected samples -> NaN.
+- do_filtering default changed true -> false (README + his launch files). NearFilter rejections are
+  now flagged (rejected_by_filter) and published as NaN.
+- Still NO LDLiDAR_LD19 product_name upstream. His ld14p.launch.py says "LDLiDAR_LD14P setting also
+  works for LD-19P LIDAR"; our local alias maps LD19 to exactly that type (LD_14P_4000HZ).
+
+## Pi state of ldlidar_sl_ros2 before the update
+- Branch local/stingray 7e3bc84 = master 684c07d + LD19 alias commit; plus UNCOMMITTED demo.cpp
+  tolerance edit (<5 -> <30). Remote: origin = slgrobotics only (no JHPHELAN fork remote).
+- articubot_one robots/stingray/launch/stingray.sensors.launch.py passes product_name LDLiDAR_LD19,
+  do_filtering True, limit_scan_rate 0.0; its comment says range_min/max are hard-coded (now stale).
