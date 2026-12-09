@@ -56,3 +56,23 @@ https://github.com/slgrobotics/ldlidar_sl_ros2/issues/3 (still open). His change
   frame base_laser, port /dev/ldlidar, crop off, min_intensity 0, do_filtering True,
   do_triplets False, limit_scan_rate 0.0. Stale "hard-coded range" + "LD19 alias" comments removed.
 - colcon build --packages-select ldlidar_sl_ros2 articubot_one: clean (13.6 s).
+
+## Bench test (isolated driver, preflight command updated: LD14P, tolerance 30, range 0.1/12)
+- Startup: "<beam_count_tolerance>: 30 (exclusive cutoff)", "Average beam count: 504 (min: 504,
+  max: 506, n_samples: 20)", no drop WARNs. /scan 9.90 Hz, std dev 1.4 ms. New timing fields live:
+  scan_time 0.101 s, time_increment -0.000201 s (= Seggy's).
+
+## FINDING: do_filtering=true (SDK NearFilter) erases most real returns on Stormy's LD19
+- Why we had True: copied from Sergei's README/launch defaults at the 11-30 switch; never tested.
+  Sergei flipped his default to False today (5e109ae); commit gives no reason.
+- A/B on the bench, Stormy stationary, 100 scans each (script /tmp/scanstats.py on the Pi):
+    filter ON : finite 120/504 (24%), NaN 370, +Inf 14; 254 bins NaN in EVERY scan; max kept 1.86 m
+    filter OFF: finite 463/504 (92%), NaN 27,  +Inf 14; 1 bin always NaN
+  Filter erased 264 bins that are solid returns with it off: 43% of 0-0.5 m, 78% of 0.5-2 m,
+  100% of 2-3 m; across sectors ~70..310 deg. NearFilter's distance/confidence thresholds do not
+  suit our unit's intensities.
+- OLD CODE did it too: 12-06 mapping bags (old driver build, filter on), every 20th scan over the
+  whole run: main_20261206-104151 finite 53% / NaN 47%, only 2% of beams > 2 m, 0% > 3 m, max
+  4.22 m; main_20261206-131350 finite 50%, 4% > 2 m, 1% > 3 m, max 6.03 m -- in a house with a
+  ~10 m hallway. So all mapping so far ran on a near-only, half-blanked scan. Possibly related to
+  scan-match failures / thick walls; NOT yet tested.
