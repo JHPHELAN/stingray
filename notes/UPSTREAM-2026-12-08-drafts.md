@@ -37,3 +37,34 @@ Fine to close from our side. Thanks again.
 
 Credit as before: Claude (Anthropic's AI, via Claude Code) did the A/B measurement and bag
 analysis on the robot.
+
+## Email reply to Sergei — "Re: Frontier Exploration – Standalone ROS 2 Package" (DRAFT)
+
+Hi Sergei,
+
+Thank you for packaging the explorer, and for the kind words about how it compares with
+mertgulerx's. It's done as you suggested:
+
+https://github.com/JHPHELAN/frontier_exploration_jp
+
+It's a public repo with the Apache 2.0 license (byte-identical to yours). There are three commits:
+1. Your package imported unchanged from your bce9352, so the history shows exactly what you made.
+2. Jazzy compatibility. Stormy is still on Jazzy, where nav2_simple_commander has no RunningTask
+   or getTaskError(), goToPose() returns a bool, and rclpy.init() isn't a context manager.
+   The node now detects which API is installed, so the same code should still run on Lyrical.
+   Please confirm on Seggy when you get a chance; I could only test on Jazzy.
+3. Ownership: copyright and maintainer changed to me, and a README "Tuning history" table that
+   brings back the reasons behind the defaults. Your packaging is credited at the top.
+
+On Stingray (Jazzy, Pi 5) it builds, your tests pass (flake8, pep257, copyright, frontier
+selection), and it starts and stops cleanly in both dry-run and live mode. I haven't driven it
+with Nav2 yet. Your seggy_sim.yaml and the Seggy example are still there, so you can clone it as
+is, and you're welcome to remove your copy.
+
+Also, thanks for the quick ldlidar_sl_ros2 fixes. The do_filtering finding (in issue #3) was an
+eye-opener: we'd been mapping with about half of each scan blanked out.
+
+Best regards,
+Jim
+
+(Claude, Anthropic's AI via Claude Code, did the Jazzy port and packaging work with me.)

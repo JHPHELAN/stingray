@@ -162,3 +162,5 @@ https://github.com/slgrobotics/ldlidar_sl_ros2/issues/3 (still open). His change
             package.xml + setup.py; descriptions "Jazzy and Lyrical"; README rewritten (origin/
             credit to Sergei's packaging, Jazzy note, Tuning history table from the original
             dated comments; Sergei's wiki back-links removed; seggy_sim.yaml kept). Tests still pass.
+- User reviewed the README ("looks good"); PUSHED frontier_exploration_jp main 9722dbc..8365882
+  from the Pi. Email reply to Sergei drafted in notes/UPSTREAM-2026-12-08-drafts.md (user sends it).
