@@ -41,3 +41,18 @@ https://github.com/slgrobotics/ldlidar_sl_ros2/issues/3 (still open). His change
   tolerance edit (<5 -> <30). Remote: origin = slgrobotics only (no JHPHELAN fork remote).
 - articubot_one robots/stingray/launch/stingray.sensors.launch.py passes product_name LDLiDAR_LD19,
   do_filtering True, limit_scan_rate 0.0; its comment says range_min/max are hard-coded (now stale).
+
+## Decision + switch to Sergei's master (no local driver changes)
+- User decision: use Sergei's own product_name LDLiDAR_LD14P (comment that it is for our LD19),
+  adopt his Seggy launch block STRUCTURE (articubot_one lyrical robots/seggy/launch/
+  seggy.sensors.launch.py, ldlidar_node_ld19), with Stormy's VALUES. Also adopt his respawn=True,
+  respawn_delay=10; KEEP our node name ldlidar_publisher (preflight + notes use it).
+- ldlidar_sl_ros2 on the Pi: stash@{0} "12-08 beam tolerance <30 (now upstream param
+  beam_count_tolerance)"; checkout master, ff 684c07d -> 1cd09d2 (= origin/master). local/stingray
+  7e3bc84 (LD19 alias) kept as the backup only.
+- articubot_one robots/stingray/launch/stingray.sensors.launch.py lines 25-52 replaced: Sergei's
+  parameter order; product_name LDLiDAR_LD14P; added range_min 0.1, range_max 12.0,
+  beam_count_tolerance 30; respawn True / delay 10; ours kept: name ldlidar_publisher,
+  frame base_laser, port /dev/ldlidar, crop off, min_intensity 0, do_filtering True,
+  do_triplets False, limit_scan_rate 0.0. Stale "hard-coded range" + "LD19 alias" comments removed.
+- colcon build --packages-select ldlidar_sl_ros2 articubot_one: clean (13.6 s).
