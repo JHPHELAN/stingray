@@ -88,3 +88,13 @@ https://github.com/slgrobotics/ldlidar_sl_ros2/issues/3 (still open). His change
   19-43-05.png" (only ~5 short fragments, even with LaserScan Decay Time 20 s = ~200 scans stacked);
   filter OFF = "Screenshot from 2026-12-08 19-39-21.png" (single scan, Decay 0: whole desk area,
   walls both sides + far wall + objects). User: "The difference is DRAMATIC!" Lidar left OFF.
+- Reply POSTED to issue #3 by the user (with both screenshots); text = notes/UPSTREAM-2026-12-08-drafts.md.
+
+## Sergei's second request (email 2026-12-07 18:26, "Frontier Exploration – Standalone ROS 2 Package")
+- His Codex turned our explorer into a self-contained package: https://github.com/slgrobotics/frontier_exploration_jp
+  He claims no rights and won't maintain it. He asks Jim to: create a clean PUBLIC repo under
+  JHPHELAN with a license (he uses Apache 2.0), copy his repo's contents in (Meld), edit as we
+  like, push; he'll clone/fork it and delete his copy. He says ours works well in his tests, even
+  vs https://github.com/mertgulerx/frontier_exploration_ros2
+- User goal: compare OUR frontier_explorer with mertgulerx's (technique + likely end result), then
+  decide how to accommodate Sergei's request.
