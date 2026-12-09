@@ -157,3 +157,8 @@ https://github.com/slgrobotics/ldlidar_sl_ros2/issues/3 (still open). His change
   Verified on Jazzy: colcon build OK; pytest 5 passed 1 skipped (ament_mypy not installed on the
   Pi -- colcon test fails collection on test_mypy.py for that reason only); dry-run AND live mode
   start and exit 0 on SIGINT (no stack up, nothing could move). NOT yet tested driving with Nav2.
+    8365882 Ownership: copyright "James Phelan" (user's preferred form) in explorer.py, launch,
+            test_frontier_selection.py; maintainer James Phelan <jhphelan@hal-pc.org> in
+            package.xml + setup.py; descriptions "Jazzy and Lyrical"; README rewritten (origin/
+            credit to Sergei's packaging, Jazzy note, Tuning history table from the original
+            dated comments; Sergei's wiki back-links removed; seggy_sim.yaml kept). Tests still pass.
