@@ -136,3 +136,14 @@ https://github.com/slgrobotics/ldlidar_sl_ros2/issues/3 (still open). His change
 - JAZZY INCOMPATIBLE as-is: it imports RunningTask and calls isTaskComplete(task)/getTaskError();
   Stingray's Jazzy nav2_simple_commander 1.3.12 has none of these (verified on the Pi) =>
   ImportError at start on Stormy. A small compatibility shim would fix it.
+
+## Taking ownership: JHPHELAN/frontier_exploration_jp
+- User decisions: repo name frontier_exploration_jp (keeps Sergei's package name/launch working),
+  Apache 2.0, plan = copy Sergei's files, copyright/maintainer -> Jim (credit Sergei's packaging),
+  add Jazzy compatibility shim, restore a short tuning-history section in the README.
+- gh (GitHub CLI) 2.106.1 installed on HankRearden via winget; user logged in as JHPHELAN (web
+  flow, https, keyring). GOTCHA for the AI's Git Bash: APPDATA is EMPTY there, so gh can't see
+  the login -- run with export APPDATA='C:\Users\jhphe\AppData\Roaming' and the full path
+  "/c/Program Files/GitHub CLI/gh.exe".
+- Created https://github.com/JHPHELAN/frontier_exploration_jp (PUBLIC, Apache-2.0 LICENSE, branch
+  main) with gh repo create.
