@@ -84,3 +84,7 @@ https://github.com/slgrobotics/ldlidar_sl_ros2/issues/3 (still open). His change
 - context.txt: LD19 block rewritten (Sergei master, LD14P, tolerance 30, filter OFF + why, new
   timing/Inf/NaN semantics); preflight LD19 command updated to match the launch.
 - Rviz tip (no TF/map while only the lidar runs): type base_laser as the Fixed Frame.
+- Rviz screenshots (HankRearden ...\Stingray\ScreenShots\): filter ON = "Screenshot from 2026-12-08
+  19-43-05.png" (only ~5 short fragments, even with LaserScan Decay Time 20 s = ~200 scans stacked);
+  filter OFF = "Screenshot from 2026-12-08 19-39-21.png" (single scan, Decay 0: whole desk area,
+  walls both sides + far wall + objects). User: "The difference is DRAMATIC!" Lidar left OFF.
