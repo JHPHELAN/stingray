@@ -196,3 +196,20 @@ https://github.com/slgrobotics/ldlidar_sl_ros2/issues/3 (still open). His change
   archive. /home/ubuntu/scratch_sergei_fe can be deleted once Sergei removes his repo.
 - Pi lacks ament_mypy (colcon test of frontier_exploration_jp fails collection on test_mypy.py
   only); apt install ros-jazzy-ament-mypy if we want the full test suite.
+
+## After close-out (same evening)
+- User SENT the email to Sergei.
+- Pi housekeeping done (inspected each item first):
+  - ldlidar_sl_ros2 stash@{0} (<30 edit) and roboclaw_driver stash@{0} (vy line, = upstream line
+    522) DROPPED; both repos now have no stashes. Backup branches local/stingray KEPT in both.
+  - Old non-git /home/ubuntu/robot_ws/src/frontier_explorer (9-27) MOVED to articubot_one
+    robots/stingray/OBSOLETE/frontier_explorer (gitignored) + COLCON_IGNORE; build/ + install/
+    leftovers deleted. Fresh shell: ros2 pkg list shows frontier_exploration_jp, not the old one.
+  - articubot_one aa8ae36 (pushed): stale comments in launch/explore.launch.py (lines 5, 9) and
+    robots/stingray/config/explore.yaml (lines 4-8) now point at articubot_one, not the old package.
+  - PENDING Sergei removing his repo: delete /home/ubuntu/scratch_sergei_fe.
+- User looks forward to: mapping run with filter OFF; testing ours vs mertgulerx's explorer;
+  maybe exploration + RTAB-Map again. The one try (10-19) ended delocalized + erratic drive; the
+  loose-setscrew explanation was later DISPROVEN, and two problems found since may have
+  contributed: the EKF vy-variance bug (fixed 12-05) and the half-blanked lidar scan (fixed 12-08).
+  Untested -- worth a careful, supervised retry after a good manual mapping run.
