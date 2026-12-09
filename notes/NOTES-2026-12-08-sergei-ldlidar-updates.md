@@ -147,3 +147,13 @@ https://github.com/slgrobotics/ldlidar_sl_ros2/issues/3 (still open). His change
   "/c/Program Files/GitHub CLI/gh.exe".
 - Created https://github.com/JHPHELAN/frontier_exploration_jp (PUBLIC, Apache-2.0 LICENSE, branch
   main) with gh repo create.
+- Pi: cloned to /home/ubuntu/robot_ws/src/frontier_exploration_jp (origin git@github.com, ssh).
+  Sergei's copy cloned OUTSIDE the workspace at /home/ubuntu/scratch_sergei_fe (so colcon doesn't
+  see two packages with the same name). Local commits (NOT pushed yet):
+    2731a42 Import Sergei's package unchanged (bce9352; LICENSE byte-identical; trees identical)
+    c9c8161 Jazzy compatibility: as imported it built but failed with ImportError RunningTask; ALSO
+            rclpy.init() is not a context manager on Jazzy (TypeError). Fix: optional RunningTask
+            import, _task_complete() wrapper, goToPose bool -> handle, plain init/shutdown.
+  Verified on Jazzy: colcon build OK; pytest 5 passed 1 skipped (ament_mypy not installed on the
+  Pi -- colcon test fails collection on test_mypy.py for that reason only); dry-run AND live mode
+  start and exit 0 on SIGINT (no stack up, nothing could move). NOT yet tested driving with Nav2.
