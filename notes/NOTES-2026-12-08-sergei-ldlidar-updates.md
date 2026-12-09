@@ -76,3 +76,11 @@ https://github.com/slgrobotics/ldlidar_sl_ros2/issues/3 (still open). His change
   4.22 m; main_20261206-131350 finite 50%, 4% > 2 m, 1% > 3 m, max 6.03 m -- in a house with a
   ~10 m hallway. So all mapping so far ran on a near-only, half-blanked scan. Possibly related to
   scan-match failures / thick walls; NOT yet tested.
+
+## Decision: do_filtering FALSE (user, 12-08)
+- stingray.sensors.launch.py line 54: {'do_filtering': True} -> {'do_filtering': False} with comment
+  "SDK NearFilter OFF: blanked ~70% of our real returns (bench A/B 12-08)". Rebuilt articubot_one.
+- articubot_one exploration local commit df86836 (whole LD19 launch change; NOT pushed yet).
+- context.txt: LD19 block rewritten (Sergei master, LD14P, tolerance 30, filter OFF + why, new
+  timing/Inf/NaN semantics); preflight LD19 command updated to match the launch.
+- Rviz tip (no TF/map while only the lidar runs): type base_laser as the Fixed Frame.

@@ -98,19 +98,26 @@ Session rituals:
       2026-10-28. STANDING WARNING (whatever the cause): if the right wheel ever slips while the
       motor encoder keeps counting, odometry LIES and any map built on it is garbage — verify odom
       truthful before trusting a map.
-    LD19 LIDAR: Sergei's UPDATED driver (slgrobotics/ldlidar_sl_ros2) in use since 2026-11-30;
-      old ldlidar_ros2 driver ARCHIVED 2026-12-05 to articubot_one robots/stingray/OBSOLETE/
-      ldlidar_ros2 (local only: folder is gitignored; COLCON_IGNORE added; build/ + install/
-      leftovers deleted, so ROS sees only ldlidar_sl_ros2). TWO 12-05 findings:
-      (1) FIXED locally (uncommitted): the driver's constant-beam-count filter locked its average
-      in the first ~2 s and silently DROPPED every revolution differing by >=5 points (motor
-      warm-up drift to 506 vs locked 501 = /scan published NOTHING; only a beam-count WARN).
-      demo.cpp tolerance widened <5 -> <30. If /scan is silent but the node is up, check for
-      "LIDAR beam count" WARNs first. (2) IN MOTION (resolved 12-05 from a bag): scans are FINE
-      driving straight (94% scan-match success) but FAIL ~half the time when TURNING fast
-      (0.45 rad/s). Not a regression: BOTH the old and new drivers stamp each scan at publish
-      (end of the 0.1 s revolution), so turn-speed smear ~ rate x 0.1 s. Remedy = turn slowly
-      while mapping (joystick, see LinuxBox). Earlier "zero closures in motion" claim was wrong.
+    LD19 LIDAR: Sergei's driver (slgrobotics/ldlidar_sl_ros2) in use since 2026-11-30; since
+      2026-12-08 the Pi runs his UNMODIFIED master (1cd09d2+; pull: git checkout master && git pull).
+      Branch local/stingray (old LD19-alias commit) = backup only. Old ldlidar_ros2 driver ARCHIVED
+      2026-12-05 to articubot_one robots/stingray/OBSOLETE/ldlidar_ros2 (gitignored, COLCON_IGNORE).
+      Launch: articubot_one robots/stingray/launch/stingray.sensors.launch.py, block laid out like
+      Sergei's Seggy launch, Stormy's values: product_name LDLiDAR_LD14P (Sergei's name; it IS the
+      LD19 protocol -- there is no LD19 product_name), beam_count_tolerance 30, range 0.1..12.0,
+      do_filtering FALSE, limit_scan_rate 0.0, respawn True / delay 10, node name ldlidar_publisher.
+      (1) beam_count_tolerance (issue #3, Sergei 12-08): the driver locks an average beam count in
+      the first ~2 s and DROPS every revolution off by >= tolerance (default 5). Our unit drifts
+      ~5 after warm-up (501->506), so at 5 /scan goes SILENT with only a "LIDAR beam count" WARN;
+      30 fixes it. If /scan is silent but the node is up, check for those WARNs first.
+      (2) do_filtering MUST be false: the SDK NearFilter blanked ~70% of real returns on Stormy
+      (bench A/B 12-08: 24% vs 92% finite; nothing kept past ~1.9 m). It was ON from 11-30 to
+      12-08, so all maps up to then used a short, half-blanked scan (bags: 2-4% of beams > 2 m).
+      (3) Timing (issue #3, 12-08): header.stamp = acquisition time of the FIRST bin (was: publish
+      time = end of revolution); time_increment ~ -0.000201 s (negative = reversed beam order).
+      Range values: +Inf = no echo, -Inf = too close, NaN = bad/cropped/empty bin.
+      Turning fast smeared scans (12-05 bag: 94% scan-match driving straight, ~half failing at
+      0.45 rad/s); remedy so far = turn slowly while mapping (joystick, see LinuxBox).
     BNO085 IMU
       it is oriented orthogonal to the robot with x facing the front of the robot
     OAK-D depthcamera (mounted FLAT to the chassis front plate, no tilt; modeled in the URDF
@@ -385,10 +392,11 @@ Hardware preflight (known-good as of 2026-04-24):
     RoboClaw:
       ros2 run roboclaw_driver roboclaw_driver_node --ros-args --params-file /home/ubuntu/robot_ws/src/roboclaw_driver/config/motor_driver.yaml -r cmd_vel:=diff_cont/cmd_vel -r odom:=diff_cont/odom
       expected /diff_cont/odom about 30 Hz
-    LD19 (Sergei's ldlidar_sl_ros2 since 2026-11-30; old ldlidar_ros2 archived 2026-12-05 in
-      articubot_one robots/stingray/OBSOLETE/ldlidar_ros2, gitignored + COLCON_IGNORE):
-      ros2 run ldlidar_sl_ros2 ldlidar_sl_ros2_node --ros-args -r __node:=ldlidar_publisher -p product_name:=LDLiDAR_LD19 -p laser_scan_topic_name:=scan -p point_cloud_2d_topic_name:=pointcloud2d -p frame_id:=base_laser -p port_name:=/dev/ldlidar -p serial_baudrate:=230400 -p laser_scan_dir:=true -p enable_angle_crop_func:=false -p min_intensity:=0 -p do_filtering:=true -p do_triplets:=false -p limit_scan_rate:=0.0
-      expected /scan about 10 Hz, an "Average beam count" INFO line, and NO "LIDAR beam count" WARNs
+    LD19 (Sergei's ldlidar_sl_ros2 master since 2026-12-08; params match stingray.sensors.launch.py):
+      ros2 run ldlidar_sl_ros2 ldlidar_sl_ros2_node --ros-args -r __node:=ldlidar_publisher -p product_name:=LDLiDAR_LD14P -p laser_scan_topic_name:=scan -p point_cloud_2d_topic_name:=pointcloud2d -p frame_id:=base_laser -p port_name:=/dev/ldlidar -p serial_baudrate:=230400 -p laser_scan_dir:=true -p enable_angle_crop_func:=false -p min_intensity:=0 -p do_filtering:=false -p do_triplets:=false -p limit_scan_rate:=0.0 -p range_min:=0.1 -p range_max:=12.0 -p beam_count_tolerance:=30
+      expected /scan about 10 Hz, "<beam_count_tolerance>: 30", an "Average beam count: N (min, max,
+      n_samples: 20)" INFO line, and NO "LIDAR beam count" WARNs. Rviz without the stack (no TF):
+      type base_laser into Global Options > Fixed Frame.
     BNO085:
       IMPORTANT: params apply only if node name is bno08x_driver
       ros2 run bno08x_driver bno08x_driver --ros-args -r __node:=bno08x_driver --params-file /home/ubuntu/robot_ws/install/articubot_one/share/articubot_one/robots/stingray/config/bno085_i2c.yaml
