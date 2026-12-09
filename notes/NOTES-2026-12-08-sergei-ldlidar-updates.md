@@ -98,3 +98,41 @@ https://github.com/slgrobotics/ldlidar_sl_ros2/issues/3 (still open). His change
   vs https://github.com/mertgulerx/frontier_exploration_ros2
 - User goal: compare OUR frontier_explorer with mertgulerx's (technique + likely end result), then
   decide how to accommodate Sergei's request.
+
+## Frontier comparison (read 12-08; nothing built or run)
+- (Two background research agents had their reads blocked -- background agents can't show
+  permission prompts; the reads were then done in the foreground.)
+- OURS = articubot_one scripts/frontier_explorer.py (738 lines, Python, current 10-19; the
+  standalone /home/ubuntu/robot_ws/src/frontier_explorer package is the older 9-27 copy, not git).
+  No license header, no outside attribution; dated tuning comments show it was built here with
+  Copilot from 2026-04-24. Technique: whole-map scan every ~3 s; frontier = FREE cell 4-adjacent
+  to unknown; 4-connected clustering, min 6 cells; goal = cluster centroid; filters: radius
+  blacklist (2 failures, 0.8 m), recent goals, min distance 0.6 m, clearance to walls >= 0.40 m,
+  global-costmap goal-cell check (unknown or >= 90 rejected), unknown-pocket size >= 25 cells
+  ("get your nose out"); score = min(size, 30) - 2.5*dist + 4*clearance (greedy, nearest-first);
+  then in score order ask Nav2 for a path and reject detour ratio > 3.0 or a path through cost
+  >= 90; send ONE goal with approach yaw (face travel direction); 120 s timeout; costmap clear
+  after 6 no-path cycles; cancel goal on Ctrl-C. No completion/return-to-start logic.
+- MERTGULERX (frontier_exploration_ros2, Apache-2.0, C++, ~22.5k lines incl. ~5k tests, CI,
+  RViz panel, 134 stars, v1.6.x, Jazzy+Humble, validated only in Gazebo/TurtleBot3/slam_toolbox).
+  Technique: WFD two-level BFS from the robot (only REACHABLE frontiers); frontier = UNKNOWN cell
+  next to free, not next to costmap-blocked; optional map "decision-map" optimization (bilateral
+  filter + free-space dilation) to kill sparse-sensing false frontiers; goal = reachable free
+  cell nearest the centroid (both costmaps checked); ordering = MRTSP cost (distance minus sensor
+  range, divided by frontier size, plus a travel/turn-time term) solved greedy or by bounded DP
+  (15 candidates, 10 deep), dispatch only the first; visible-reveal-gain PREEMPTION (abandon a
+  goal once its view is already revealed); no-progress watchdog; growing square suppression
+  regions with TTL; post-goal settle; explicit "exploration complete" + optional return to start;
+  runtime control service/CLI. Its own sim benchmark: DP 264 m / 7:22 vs m-explore 339 m / 9:47.
+- SERGEI's frontier_exploration_jp (3 commits 12-07, all Sergei; Apache-2.0 LICENSE; ament_python;
+  Lyrical): OUR algorithm and every default kept (DEFAULTS dict); comments/tuning history
+  stripped. Changes: configurable map/costmap topics + frames + namespace, TRANSIENT_LOCAL map
+  QoS, ~/set_exploration_enabled SetBool service (pause/resume), autostart param, launch with
+  params_file/dry_run overrides, waits for Nav2 servers + costmap, handles rotated grid origins,
+  goal = frontier cell NEAREST the centroid (ours: raw centroid, can fall off the cluster),
+  cleaner cancel/shutdown, tests (flake8/pep257/mypy/copyright + test_frontier_selection.py),
+  seggy_sim.yaml. Files say "Copyright 2026 Sergei Grichine", maintainer Sergei; README credits
+  JHPHELAN.
+- JAZZY INCOMPATIBLE as-is: it imports RunningTask and calls isTaskComplete(task)/getTaskError();
+  Stingray's Jazzy nav2_simple_commander 1.3.12 has none of these (verified on the Pi) =>
+  ImportError at start on Stormy. A small compatibility shim would fix it.
