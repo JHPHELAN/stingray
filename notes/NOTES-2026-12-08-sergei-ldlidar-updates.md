@@ -164,3 +164,35 @@ https://github.com/slgrobotics/ldlidar_sl_ros2/issues/3 (still open). His change
             dated comments; Sergei's wiki back-links removed; seggy_sim.yaml kept). Tests still pass.
 - User reviewed the README ("looks good"); PUSHED frontier_exploration_jp main 9722dbc..8365882
   from the Pi. Email reply to Sergei drafted in notes/UPSTREAM-2026-12-08-drafts.md (user sends it).
+
+## Close-out (Recap)
+- LD19: Stormy now runs Sergei's UNMODIFIED ldlidar_sl_ros2 master (1cd09d2) with
+  product_name LDLiDAR_LD14P, beam_count_tolerance 30, range 0.1..12, respawn, and do_filtering
+  FALSE. Bench: /scan 9.90 Hz, no drops, new first-beam timestamps live.
+- BIG FINDING: the SDK NearFilter (do_filtering true, ON since 11-30) blanked ~70% of real returns
+  (24% vs 92% finite; nothing past ~1.9 m). Old mapping bags show the same. Every map so far was
+  built from a short, half-blanked scan. Rviz screenshots confirm. Reported to Sergei on issue #3.
+- Frontier explorers compared (ours vs mertgulerx vs Sergei's packaging). Sergei's request done:
+  JHPHELAN/frontier_exploration_jp created (public, Apache-2.0), his package imported, Jazzy
+  shim added and verified (build, tests, start/stop), ownership -> James Phelan, README tuning
+  history restored; pushed.
+- gh installed on HankRearden (the AI can now post to GitHub itself; see context.txt gotcha).
+- Pushes: articubot_one exploration b5d1ef8..df86836 (LD19 launch); frontier_exploration_jp
+  9722dbc..8365882; stingray main (this note, UPSTREAM-2026-12-08-drafts.md, context.txt).
+- context.txt updated: LD19 block + preflight, frontier_exploration_jp repo, gh on HankRearden.
+
+## Open / next
+- Send Sergei the email (draft in UPSTREAM-2026-12-08-drafts.md); watch issue #3 for his reply
+  on why he turned NearFilter off.
+- Next mapping run (filter OFF + first-beam timestamps): compare scan-match success while turning
+  vs the 12-05 bag (94% straight / ~47% turning), wall thickness, and closures. Consider a FRESH
+  map, since every existing keeper was built with the filter on. Also counts as the WiFi
+  loaded-run proof (>= 1 h, full stack).
+- Drive frontier_exploration_jp on Stormy with Nav2 (needs a Stingray params profile; it would
+  replace articubot_one scripts/frontier_explorer.py + explore.launch.py if it works).
+- Pi housekeeping: ldlidar_sl_ros2 stash@{0} (old <30 edit) can be dropped; local/stingray branch
+  is backup only. roboclaw_driver stash@{0} likewise (from 12-07). The old non-git
+  /home/ubuntu/robot_ws/src/frontier_explorer package (9-27) is superseded twice; candidate to
+  archive. /home/ubuntu/scratch_sergei_fe can be deleted once Sergei removes his repo.
+- Pi lacks ament_mypy (colcon test of frontier_exploration_jp fails collection on test_mypy.py
+  only); apt install ros-jazzy-ament-mypy if we want the full test suite.

@@ -33,6 +33,15 @@ Git repositories (2 separate GitHub repos, both owned by JHPHELAN):
     Primarily edited on HankRearden (Windows); photos staged from
       C:\Users\jhphe\OneDrive\Documents\My Downloads\Robotics\Parallax\Stingray\Photos
     Local on Stingray Pi: /home/ubuntu/stingray  (branch main)
+  frontier_exploration_jp  (git@github.com:JHPHELAN/frontier_exploration_jp.git, PUBLIC, Apache-2.0)
+    Standalone ROS 2 frontier explorer (ament_python). Jim's explorer (originally articubot_one
+      scripts/frontier_explorer.py) as packaged by Sergei Grichine 2026-12-07 and handed back;
+      owned by James Phelan since 2026-12-08. Runs on Jazzy AND Lyrical (detects the Nav2 Simple
+      Commander API). README "Tuning history" explains the defaults. Sergei uses it on Seggy.
+    Local on Stingray Pi: /home/ubuntu/robot_ws/src/frontier_exploration_jp (branch main).
+      Run: ros2 launch frontier_exploration_jp frontier_explorer.launch.py (dry-run by default;
+      dry_run:=false to send Nav2 goals). Not yet driven on Stormy with Nav2 (as of 12-08).
+    Copyright/maintainer form preferred by the user: "James Phelan" <jhphelan@hal-pc.org>.
 Where the AI gets oriented ("memory"):
   0. First: .github/copilot-instructions.md in the stingray repo (the OPEN/CLOSE rituals).
   1. This file: context.txt  (identity, LAN, hardware, rituals) — canonical in the
@@ -283,6 +292,11 @@ Session rituals:
         single-quoted here-string, strip CR, base64-encode, run `ssh HOST "echo <b64> | base64 -d | bash"`
         (PowerShell -> ssh -> bash otherwise mangles quotes/heredocs).
       PuTTY -- alternate SSH into Stingray and LinuxBox.
+      gh (GitHub CLI 2.106.1, installed 2026-12-08 via winget; logged in as JHPHELAN, https,
+        token in the Windows keyring). Lets the AI create repos, post issue comments, open PRs.
+        AI GOTCHA: the AI's Git Bash has APPDATA EMPTY and gh not on PATH, so gh reports "not
+        logged in" -- use: export APPDATA='C:\Users\jhphe\AppData\Roaming' and
+        "/c/Program Files/GitHub CLI/gh.exe". (The github MCP server has failed to connect.)
       FileZilla -- file transfer to/from Stingray and LinuxBox.
       NoMachine -- virtual desktop into Stingray and LinuxBox.
       XLaunch -- X server for SSH X11 forwarding.
