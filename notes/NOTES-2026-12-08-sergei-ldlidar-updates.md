@@ -213,3 +213,8 @@ https://github.com/slgrobotics/ldlidar_sl_ros2/issues/3 (still open). His change
   loose-setscrew explanation was later DISPROVEN, and two problems found since may have
   contributed: the EKF vy-variance bug (fixed 12-05) and the half-blanked lidar scan (fixed 12-08).
   Untested -- worth a careful, supervised retry after a good manual mapping run.
+- HBRC ROS meeting (evening 12-08): Jim presented today's work. Sergei demo'd mertgulerx's
+  frontier explorer LIVE in his workshop ("pretty impressive"). Sergei has now run BOTH packages
+  (ours = frontier_exploration_jp, and mertgulerx's); per Jim, they differ as described in the
+  comparison above (mertgulerx: lookahead ordering, early goal abandonment, completion/return to
+  start; ours: nearest-first greedy with conservative real-house safety filters).
