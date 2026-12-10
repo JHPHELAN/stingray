@@ -70,7 +70,8 @@ Session rituals:
              robot code -> JHPHELAN/articubot_one exploration)
 3 computers:
   Stingray the robot
-    Map coordinate system (corrected by the user 2026-12-09; was wrongly "+x = West"):
+    Map coordinate system -- SETTLED by the user (2026-12-09), do NOT change or re-derive.
+      (An old "+x = West" line here was WRONG and caused repeated confusion.)
       +x = East = RIGHT on the exported map image (dock faces East/+x)
       +y = North = UP on the map image
       dock is at origin (0,0) facing +x (East)
@@ -197,15 +198,26 @@ Session rituals:
       roboclaw_driver twist.covariance[7] = 0.1 (now upstream: Mike merged PR #5 2026-12-07). Verified: EKF vy
       variance = vx = 0.046, flat. With the fix, a FRESH map at the DEFAULT OptimizeMaxError
       (3.0, no workaround needed) has 0 degenerate links, 30 global + 14 proximity closures.
-      CURRENT KEEPER (2026-12-06) = /home/ubuntu/rtabmap-final-20261206-1335.db (1.31 GB,
-      5 sessions: study, foyer to the front door, bedroom/bath entry, hallway + stairway entry;
-      ~10 x 7.45 m; PNG /home/ubuntu/rtabmap-20261206-hall4_4x.png). The fix held in all four
-      12-06 continue-runs (0 degenerate links; every run fused with 100+ cross-session
-      closures). Older keepers (12-06 1213/1100/0947, 12-05 1358, 11-15) are archives only.
+      CURRENT KEEPER (2026-12-09) = /home/ubuntu/rtabmap-final-20261209-1909.db (637 MB, ONE
+      fresh session, LD19 NearFilter OFF: study, hallway, foyer, guest suite nook, piano area,
+      stairway; 19.45 x 7.8 m; PNG /home/ubuntu/rtabmap-20261209-fresh_4x.png; user: "looks just
+      like Rviz"). 38 global + 24 proximity closures, 0 degenerate links. Walls visibly THINNER
+      (1-2 cells) than the filter-ON maps. Older keepers (12-06 1335/1213/1100/0947, 12-05 1358,
+      11-15) are archives only -- all built from the half-blanked filter-ON scan.
       Live ~/.ros/rtabmap.db = the current keeper. Odometry is to scale (tape check 12-06: dock
-      center to the study French door threshold = 120 cm). Known flaw: some walls are 10-20 cm
-      thick (2-4 cells), worst on the north foyer wall; NOT the lidar mount, turn smear or grid
-      range (all tested 12-06); cause unconfirmed.
+      center to the study French door threshold = 120 cm). The old 10-20 cm thick walls (12-06,
+      worst on the north foyer wall; NOT the lidar mount, turn smear or grid range) were most
+      likely the filter-ON short scan; the filter-OFF map is much cleaner.
+      Scan matching with the full-range scan (12-09): NeighborLinkRefining accepts 86% (was
+      93-95% filter ON); the extra long-range points rarely match, so the inlier ratio drops
+      0.38 -> 0.16 (cutoff Icp/CorrespondenceRatio 0.1). Failures cluster in LOW-FEATURE spots:
+      the guest suite nook (3 similar doors) and the NW foyer corner. Untested idea:
+      --Icp/RangeMax ~5 (ICP near points only; grid keeps full range), try offline first.
+      RTAB-Map runs start T1 with `ros2 launch articubot_one stingray.hardware.launch.py`
+      (rsp + drive + sensors, NO slam_toolbox), not stingray.launch.py.
+      Analysis scripts (12-09): /home/ubuntu/claude-probe/ (db_links.py = link/closure counts +
+      degenerate check; bag_stats.py = scan quality + refining by motion; refine_where.py =
+      where refining fails). Run with ROS sourced, WITHOUT python3 -I.
       Lock-watch lesson: the closure fields in /rtabmap/info are unreliable to watch live (a
       proximity_detection_id watcher missed ~150 proximity closures). Count closures from the db
       afterwards (sqlite Link table: type 1 global, 2 local-space; halve, stored both directions)
@@ -350,8 +362,9 @@ Network:
       end of 12-06 (15:06): dongle moved to a direct extension cable into a Pi USB2 port (bus 4
       port 2, Genesys hub removed along with the Unitek audio adapter); link -37 dBm, 780 Mb/s.
       If freezes stop over the next sessions, the hub was the cause. Status 12-07: 0 freezes in
-      ~6.5 h since the move (vs 5 in ~5 h before) BUT mostly idle; still needs a loaded mapping run
-      (>= 1 h, full stack) to prove it. Check: journalctl -k --since today | grep -c 'failed to get tx report' Software
+      ~6.5 h since the move (vs 5 in ~5 h before) BUT mostly idle. 12-09: 0 errors through a LOADED
+      43-min full-stack mapping run (+ ~1 h up) = strong evidence the hub was the cause; keep watching.
+      Check: journalctl -k --since today | grep -c 'failed to get tx report' Software
       fix candidates: out-of-tree 88x2bu driver, newer kernel, or a different dongle.
   Study Deco -> TL-SG108 gigabit switch (wired) fans out to:
     LinuxBox at 192.168.68.99 (enp3s0f1). Roles: joystick, Rviz2, iperf3 -s (systemd, always on).

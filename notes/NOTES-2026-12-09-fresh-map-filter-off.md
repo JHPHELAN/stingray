@@ -105,3 +105,30 @@ the Stingray (Remote-SSH) VSCode window. Incremental crash-guard note.
   "thick north foyer wall" (12-06): weak scan matching there may be what smears that wall.
 - Idea to test OFFLINE: rtabmap-reprocess with --Icp/RangeMax ~5 (ICP uses near points only, the
   grid keeps full range) -> does acceptance recover with walls still thin?
+
+## Keeper decision
+- User: the PNG "looks just like Rviz. Keep." NEW KEEPER = /home/ubuntu/rtabmap-final-20261209-1909.db
+  (live ~/.ros/rtabmap.db identical). 12-06 1335 and older = archives (all filter-ON scans).
+- User: the map-direction mix-up is an OLD issue that should have been settled long ago;
+  context.txt now marks it SETTLED (+x East/right, +y North/up), do not re-derive.
+
+## Recap (close-out)
+- Fixed the StormyUp VSCode task (missing comma in /home/ubuntu/.vscode/tasks.json line 158).
+- First mapping run with the LD19 NearFilter OFF: fresh map, 43 min, study -> hallway -> foyer ->
+  guest nook -> piano -> hallway -> stairway -> study -> dock. Clean shutdown, bags complete.
+- Scan 97% valid (was ~51%), 20% of beams > 2 m (was 1-4%), max 11.9 m (was 3.5-6 m).
+- Map square and matches Rviz; walls thinner than the filter-ON maps; 38 global + 24 proximity
+  closures; 0 degenerate links (vy fix holds). New keeper.
+- Scan-match acceptance 86% (was 93-95%); failures clustered in the guest suite nook and the NW
+  foyer corner (low-feature spots). Offline Icp/RangeMax test proposed, not run.
+- WiFi: 0 dongle errors in the loaded run -> the bypassed USB hub was likely the cause.
+- context.txt: map directions SETTLED (+x = East); new keeper block; hardware.launch for RTAB-Map
+  runs; scan-match finding; WiFi status; analysis scripts in /home/ubuntu/claude-probe/.
+- Minor: ldlidar_sl_ros2 needed SIGTERM at shutdown (ignored SIGINT 5 s).
+
+## Open / next
+- Offline test: rtabmap-reprocess today's keeper with --Icp/RangeMax 5 (compare acceptance +
+  wall thickness); only add it to the T2 command if it helps.
+- Mention the slow-SIGINT shutdown to Sergei if it recurs.
+- Drive frontier_exploration_jp on Stormy with Nav2 (needs a Stingray params profile).
+- Delete /home/ubuntu/scratch_sergei_fe once Sergei removes his repo.
