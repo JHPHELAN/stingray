@@ -95,5 +95,9 @@ the Stingray (Remote-SSH) VSCode window. Incremental crash-guard note.
   find ICP correspondences, diluting the ratio toward the Icp/CorrespondenceRatio cutoff (default
   0.1). Rejections are real failures (median ratio 0.03), clustered: e.g. 14 in a row at odom
   x 1.21 y 4.18 (t+1759..1783 s, in-place turn) and 6 at x -1.29 y 2.74 (t+1869..1878 s).
+  User: (+1.2, +4.2) = the GUEST SUITE NOOK (only place at y +4.2): 3 similar doors around a
+  squarish nook north (+y) of the hallway, few landmarks -> ICP failures there are expected.
+  OPEN: user says +x = EAST of the dock; context.txt says "+x = West (dock faces West/+x)".
+  Confirm with the user and fix context.txt.
 - Idea to test OFFLINE: rtabmap-reprocess with --Icp/RangeMax ~5 (ICP uses near points only, the
   grid keeps full range) -> does acceptance recover with walls still thin?
