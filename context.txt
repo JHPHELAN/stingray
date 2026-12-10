@@ -219,7 +219,8 @@ Session rituals:
       (rsp + drive + sensors, NO slam_toolbox), not stingray.launch.py.
       Analysis scripts (12-09): /home/ubuntu/claude-probe/ (db_links.py = link/closure counts +
       degenerate check; bag_stats.py = scan quality + refining by motion; refine_where.py =
-      where refining fails). Run with ROS sourced, WITHOUT python3 -I.
+      where refining fails; db_refine.py = refining acceptance from a db's Statistics table,
+      works on rtabmap-reprocess outputs too). Run with ROS sourced, WITHOUT python3 -I.
       Lock-watch lesson: the closure fields in /rtabmap/info are unreliable to watch live (a
       proximity_detection_id watcher missed ~150 proximity closures). Count closures from the db
       afterwards (sqlite Link table: type 1 global, 2 local-space; halve, stored both directions)

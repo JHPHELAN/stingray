@@ -149,5 +149,6 @@ the Stingray (Remote-SSH) VSCode window. Incremental crash-guard note.
   the 0.1 cutoff, so lowering Icp/CorrespondenceRatio would flip few and risk bad matches).
   They sit in low-feature spots (guest nook, NW foyer corner) and fall back to bounded EKF odom
   (0 degenerate links). The map is good; accept 86% for now.
-- Experiment outputs reprocess-control.* / reprocess-range5.* (~670 MB each) in
-  /home/ubuntu/claude-probe/ = NOT keepers; delete when done.
+- Experiment outputs reprocess-control.* / reprocess-range5.* (~670 MB each) DELETED (user OK,
+  ~20:45). /home/ubuntu/claude-probe/ now holds only the scripts. Keeper untouched.
+- End of session: everything pushed to JHPHELAN/stingray main; Pi /home/ubuntu/stingray pulled.
