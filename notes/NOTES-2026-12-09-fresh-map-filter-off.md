@@ -140,3 +140,14 @@ the Stingray (Remote-SSH) VSCode window. Incremental crash-guard note.
 - CONTROL (no overrides): 3 min 9 s. Refining 484/569 (85.1%) vs live 487/569; inlier ratio
   median accepted 0.16 / rejected 0.02; closures 39 global + 24 local-space; 0 degenerate links.
   => replay is a faithful baseline. Grid: reprocess-control_map.pgm.
+- RANGE5 (--Icp/RangeMax 5; log confirms "Icp/RangeMax = 5"): 3 min 9 s. Refining 484/569
+  (85.1%) = IDENTICAL to control; per-node Pts identical (median 484, 466-495) and same inlier
+  ratios. Closures DID change: 33 global + 27 local-space (control 39 + 24); 0 degenerate links.
+  VERDICT: Icp/RangeMax does NOT reach NeighborLinkRefining in this build (rtabmap 0.23.13); it
+  only affects proximity/loop ICP. Not the lever for the 86%. Do NOT add it to the T2 command.
+- Interpretation: the ~15% failures are genuine (rejected inlier ratio ~0.02-0.03, far below
+  the 0.1 cutoff, so lowering Icp/CorrespondenceRatio would flip few and risk bad matches).
+  They sit in low-feature spots (guest nook, NW foyer corner) and fall back to bounded EKF odom
+  (0 degenerate links). The map is good; accept 86% for now.
+- Experiment outputs reprocess-control.* / reprocess-range5.* (~670 MB each) in
+  /home/ubuntu/claude-probe/ = NOT keepers; delete when done.
