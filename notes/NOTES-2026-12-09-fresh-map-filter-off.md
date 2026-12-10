@@ -56,3 +56,10 @@ the Stingray (Remote-SSH) VSCode window. Incremental crash-guard note.
   Same args as the 12-06 runs except delete_db_on_start:=true.
 - Bags: main_20261209-182701 + events_20261209-182701 (main growing ~160 KB/s). User will fire
   the event trigger at the end.
+
+## Drive (manual joystick, ~18:27-19:05)
+- Route: Study -> Hallway -> Foyer -> Guest nook -> piano area -> Hallway -> Stairway -> back to
+  Study and dock. User: "Map is a bit ragged but square and consistent with reality."
+- At the dock: rtabmap id 2108, WM 573, RTAB-Map 0.099 s/update, delay 0.34 s. db 619 MB at
+  19:06; main bag 276 MB. WiFi: 0 "failed to get tx report" today (~40 min loaded run).
+- Event trigger fired at the end (user).
