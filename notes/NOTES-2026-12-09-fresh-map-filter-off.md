@@ -33,4 +33,20 @@ the Stingray (Remote-SSH) VSCode window. Incremental crash-guard note.
 - Cause: JSON syntax error, line 158 in StormyUp's dependsOn: `"JOY"` had no trailing comma
   (file last saved 12-06 08:55). One parse error makes VSCode drop EVERY task in the file.
 - Fix: line 158 `"JOY"` -> `"JOY",`. Backup tasks.json.bak-20261209. python json.load: valid,
-  11 tasks.
+  11 tasks. User: "StormyUp works".
+
+## Hardware up (stingray.hardware.launch.py, ~18:15 local)
+- RTAB-Map runs start with `ros2 launch articubot_one stingray.hardware.launch.py` (rsp + drive +
+  sensors, NO slam_toolbox), NOT stingray.launch.py (which starts slam_toolbox). User correction;
+  promote to context.txt at close-out.
+- Preflight: no stale processes; /dev/ttyAMA0, /dev/ldlidar -> ttyUSB0, /dev/i2c-1 present; OAK-D
+  pre-boot 03e7:2485 (normal before the node loads firmware); 0 WiFi "tx report" errors today.
+- After launch: /diff_cont/odom 30.07, /scan 9.90, /imu/data 50.05, /odometry/local 20.00,
+  /oak/rgb/image_rect 5.01, /oak/stereo/image_raw 3.58 Hz. OAK-D booted as 03e7:f63b on bus 5
+  (5000M, USB3). No LD19 beam-count WARNs in today's logs (old ones in ~/.ros/log are ~11-30).
+
+## RTAB-Map launch: delete_db_on_start
+- Fresh map => delete_db_on_start:=true (launch maps it to rtabmap's -d flag, which deletes
+  ~/.ros/rtabmap.db at start). false = continue/expand the existing db (multi-session).
+- rtabmap.launch.py always appends --Reg/Force3DoF true --Optimizer/Slam2D true after the user's
+  rtabmap_args (2026-10-18 permanent 2D lock).
