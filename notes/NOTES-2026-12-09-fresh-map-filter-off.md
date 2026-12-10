@@ -1,0 +1,36 @@
+# NOTES 2026-12-09 — Fresh RTAB-Map run with the LD19 NearFilter OFF
+
+Machine: AI session on HankRearden (Claude), working on the Pi over ssh; user drives the run from
+the Stingray (Remote-SSH) VSCode window. Incremental crash-guard note.
+
+## SESSION ROUTINES — do these EVERY session (carry this block forward)
+### OPEN — "Read, Recall, Pull"
+1. READ: .github/copilot-instructions.md AND context.txt (both canonical in THIS repo root).
+   On the Pi: PULL FIRST, then read. Pi path of this repo: /home/ubuntu/stingray.
+2. RECALL: read the NEWEST notes/NOTES-YYYY-MM-DD-*.md BY DATE, state back where we left off,
+   wait for the user to confirm. Skills are Pi-local (/home/ubuntu/.copilot/skills).
+3. PULL: git pull --ff-only on the repo(s) you'll touch (stingray main; articubot_one exploration).
+### DURING — commit the day's note INCREMENTALLY as findings land (local commits as crash guards).
+### CLOSE — "Recap, Remember, Push"
+1. RECAP. 2. REMEMBER: finish this note AND update context.txt (stable facts only).
+3. PUSH (notes/context -> JHPHELAN/stingray main; robot code -> JHPHELAN/articubot_one exploration).
+
+## Startup state
+- stingray main up to date at d724070 (HankRearden and Pi). articubot_one exploration on the Pi
+  = origin/exploration at aa8ae36, clean.
+
+## Plan (user)
+- Manual RTAB-Map run, FRESH map, LD19 filter off, launched from the Stingray window via the
+  StormyUp VSCode task (opens the cluster of terminals).
+- Filter: no launch arg needed. do_filtering False is hard-set in articubot_one
+  robots/stingray/launch/stingray.sensors.launch.py line 54 (since 12-08, df86836, pushed).
+- Keeper safe before a fresh map: live ~/.ros/rtabmap.db is byte-identical (cmp) to
+  /home/ubuntu/rtabmap-final-20261206-1335.db (1.31 GB). Disk: 152 GB free.
+
+## StormyUp task missing from the task list (fixed)
+- StormyUp lives in /home/ubuntu/.vscode/tasks.json (user-level folder for the Remote-SSH window;
+  11 tasks: JOY FOX LAUNCH KEEPOUT EXPLORE BAG TRIGGER WORKSPACE RTAB-MAP INDICATORS StormyUp).
+- Cause: JSON syntax error, line 158 in StormyUp's dependsOn: `"JOY"` had no trailing comma
+  (file last saved 12-06 08:55). One parse error makes VSCode drop EVERY task in the file.
+- Fix: line 158 `"JOY"` -> `"JOY",`. Backup tasks.json.bak-20261209. python json.load: valid,
+  11 tasks.
