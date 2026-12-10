@@ -100,5 +100,8 @@ the Stingray (Remote-SSH) VSCode window. Incremental crash-guard note.
   CORRECTION (user): dock faces +x = EAST = right on the map; +y = NORTH = up. context.txt said
   "+x = West" -- WRONG, fixed (Map coordinate system block). So the nook cluster is 1.2 m east /
   4.2 m north of the dock; the other cluster (x -1.29, y 2.74) is 1.3 m west / 2.7 m north.
+  User: (-1.3, +2.7) = NORTHWEST CORNER OF THE FOYER, another fairly featureless corner where the
+  wall gets fuzzy. Both failure clusters = low-feature corners. Possible link to the old
+  "thick north foyer wall" (12-06): weak scan matching there may be what smears that wall.
 - Idea to test OFFLINE: rtabmap-reprocess with --Icp/RangeMax ~5 (ICP uses near points only, the
   grid keeps full range) -> does acceptance recover with walls still thin?
