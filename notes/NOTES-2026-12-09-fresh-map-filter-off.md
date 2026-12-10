@@ -97,7 +97,8 @@ the Stingray (Remote-SSH) VSCode window. Incremental crash-guard note.
   x 1.21 y 4.18 (t+1759..1783 s, in-place turn) and 6 at x -1.29 y 2.74 (t+1869..1878 s).
   User: (+1.2, +4.2) = the GUEST SUITE NOOK (only place at y +4.2): 3 similar doors around a
   squarish nook north (+y) of the hallway, few landmarks -> ICP failures there are expected.
-  OPEN: user says +x = EAST of the dock; context.txt says "+x = West (dock faces West/+x)".
-  Confirm with the user and fix context.txt.
+  CORRECTION (user): dock faces +x = EAST = right on the map; +y = NORTH = up. context.txt said
+  "+x = West" -- WRONG, fixed (Map coordinate system block). So the nook cluster is 1.2 m east /
+  4.2 m north of the dock; the other cluster (x -1.29, y 2.74) is 1.3 m west / 2.7 m north.
 - Idea to test OFFLINE: rtabmap-reprocess with --Icp/RangeMax ~5 (ICP uses near points only, the
   grid keeps full range) -> does acceptance recover with walls still thin?

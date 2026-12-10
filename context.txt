@@ -70,10 +70,10 @@ Session rituals:
              robot code -> JHPHELAN/articubot_one exploration)
 3 computers:
   Stingray the robot
-    Map coordinate system:
-      +x = West (dock faces West/+x)
-      +y = North
-      dock is at origin (0,0) facing +x (West)
+    Map coordinate system (corrected by the user 2026-12-09; was wrongly "+x = West"):
+      +x = East = RIGHT on the exported map image (dock faces East/+x)
+      +y = North = UP on the map image
+      dock is at origin (0,0) facing +x (East)
     2 wheel, diff drive, rear caster
     wheel radius 0.062 m
     wheel separation 0.26 m
