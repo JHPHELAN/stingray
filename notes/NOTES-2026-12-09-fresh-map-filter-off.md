@@ -50,3 +50,9 @@ the Stingray (Remote-SSH) VSCode window. Incremental crash-guard note.
   ~/.ros/rtabmap.db at start). false = continue/expand the existing db (multi-session).
 - rtabmap.launch.py always appends --Reg/Force3DoF true --Optimizer/Slam2D true after the user's
   rtabmap_args (2026-10-18 permanent 2D lock).
+
+## Run started
+- rtabmap up ~18:25 with -d (fresh ~/.ros/rtabmap.db, 13 MB at start), /rtabmap/info ~0.8 Hz.
+  Same args as the 12-06 runs except delete_db_on_start:=true.
+- Bags: main_20261209-182701 + events_20261209-182701 (main growing ~160 KB/s). User will fire
+  the event trigger at the end.
