@@ -211,8 +211,10 @@ Session rituals:
       Scan matching with the full-range scan (12-09): NeighborLinkRefining accepts 86% (was
       93-95% filter ON); the extra long-range points rarely match, so the inlier ratio drops
       0.38 -> 0.16 (cutoff Icp/CorrespondenceRatio 0.1). Failures cluster in LOW-FEATURE spots:
-      the guest suite nook (3 similar doors) and the NW foyer corner. Untested idea:
-      --Icp/RangeMax ~5 (ICP near points only; grid keeps full range), try offline first.
+      the guest suite nook (3 similar doors) and the NW foyer corner. TESTED offline 12-09:
+      --Icp/RangeMax 5 has NO effect on NeighborLinkRefining (identical 484/569 in a
+      rtabmap-reprocess replay; it only changes proximity/loop ICP) -- don't add it. Rejected
+      matches are genuine (inlier ratio ~0.02-0.03); they fall back to bounded EKF odom. Accepted.
       RTAB-Map runs start T1 with `ros2 launch articubot_one stingray.hardware.launch.py`
       (rsp + drive + sensors, NO slam_toolbox), not stingray.launch.py.
       Analysis scripts (12-09): /home/ubuntu/claude-probe/ (db_links.py = link/closure counts +
