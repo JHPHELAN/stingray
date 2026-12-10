@@ -63,3 +63,37 @@ the Stingray (Remote-SSH) VSCode window. Incremental crash-guard note.
 - At the dock: rtabmap id 2108, WM 573, RTAB-Map 0.099 s/update, delay 0.34 s. db 619 MB at
   19:06; main bag 276 MB. WiFi: 0 "failed to get tx report" today (~40 min loaded run).
 - Event trigger fired at the end (user).
+
+## Shutdown (all clean)
+- rtabmap Ctrl-C: "Saving database...done! (637 MB)", finished cleanly. Bags Ctrl-C: both closed
+  (main 303.5 MiB, 43.2 min, 477k msgs; events ~800 MB around 19:05, events.jsonl = 1 event).
+- Hardware Ctrl-C: all clean EXCEPT ldlidar_sl_ros2_node ignored SIGINT for 5 s -> launch escalated
+  to SIGTERM, then "this node of ldlidar_published is end", finished cleanly. Minor; possibly
+  worth mentioning to Sergei (SIGINT not handled promptly on master 1cd09d2).
+- KEEPER CANDIDATE: /home/ubuntu/rtabmap-final-20261209-1909.db (cmp-identical to the live db;
+  integrity ok). PNG /home/ubuntu/rtabmap-20261209-fresh{.pgm,.yaml,.png,_4x.png}: 389x156 cells
+  = 19.45 x 7.8 m (12-06 keeper ~10 x 7.45 m; the long hallway east + long rays now in view).
+
+## Analysis (scripts now kept in /home/ubuntu/claude-probe/, not /tmp: db_links.py,
+## info_keys.py, bag_stats.py, refine_where.py; Windows copies C:\Users\jhphe\claude-probe\)
+- DB: 1 session, 573 graph nodes (Node table 2498 rows), 572 neighbor links, 38 global +
+  24 local-space closures. 0 degenerate neighbor links (vy fix holds); 4 weak (y_info < 10, min
+  0.316); median y_info 2.26e3 (12-05 fresh map: 7.28e3, 30 global + 14 local-space, 199 links).
+- Map vs 12-06 keeper (side by side): walls visibly THINNER (mostly 1-2 cells vs 3-4), square,
+  same rooms; the far hallway walls are speckled (seen at shallow angles) = the user's "ragged".
+- Scan quality (every 20th scan, bag_stats.py):
+    12-05 113701 / 12-05 134604 / 12-06 131350 (filter ON): finite 51-52%, >2 m 1-4%, max 3.5-6.1 m
+    12-09 182701 (filter OFF): finite 97%, NaN 3%, >2 m 20%, >3 m 14%, >5 m 1%, max 11.91 m
+- NeighborLinkRefining acceptance (motion from /diff_cont/odom 1 s window; turning = |wz|>=0.1):
+    12-05 113701 (fast turns 0.36): straight 93%, turning 62%, total 83%
+    12-05 134604 (slow 0.20):       straight 93%, turning 97%, total 95%
+    12-06 131350 (slow 0.19):       straight 95%, turning 90%, total 93%
+    12-09 182701 (slow 0.19):       straight 87%, turning 83%, total 86% (487/569)
+  (12-05 note's 94%/47% used a different turning cut; same story.)
+- SURPRISE: acceptance went DOWN with the full scan. Accepted inlier ratio median 0.38 -> 0.16
+  (Pts ~240 -> ~490, inlier COUNT about the same ~80-90) = the added long-range points rarely
+  find ICP correspondences, diluting the ratio toward the Icp/CorrespondenceRatio cutoff (default
+  0.1). Rejections are real failures (median ratio 0.03), clustered: e.g. 14 in a row at odom
+  x 1.21 y 4.18 (t+1759..1783 s, in-place turn) and 6 at x -1.29 y 2.74 (t+1869..1878 s).
+- Idea to test OFFLINE: rtabmap-reprocess with --Icp/RangeMax ~5 (ICP uses near points only, the
+  grid keeps full range) -> does acceptance recover with walls still thin?
