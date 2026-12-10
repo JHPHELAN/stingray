@@ -132,3 +132,11 @@ the Stingray (Remote-SSH) VSCode window. Incremental crash-guard note.
 - Mention the slow-SIGINT shutdown to Sergei if it recurs.
 - Drive frontier_exploration_jp on Stormy with Nav2 (needs a Stingray params profile).
 - Delete /home/ubuntu/scratch_sergei_fe once Sergei removes his repo.
+
+## Evening: offline Icp/RangeMax test (after the 20:0x push of db603f4)
+- Method: rtabmap-reprocess -g2 <keeper> <out> (input read-only; outputs in /home/ubuntu/claude-probe/).
+  Acceptance counted from the db Statistics table (zlib "key:value;" per node) with new script
+  /home/ubuntu/claude-probe/db_refine.py -- reproduces the bag exactly on the keeper (487/569).
+- CONTROL (no overrides): 3 min 9 s. Refining 484/569 (85.1%) vs live 487/569; inlier ratio
+  median accepted 0.16 / rejected 0.02; closures 39 global + 24 local-space; 0 degenerate links.
+  => replay is a faithful baseline. Grid: reprocess-control_map.pgm.
