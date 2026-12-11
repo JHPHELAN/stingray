@@ -182,4 +182,30 @@ Incremental crash-guard note.
   returned one earlier as "not true USB 3.0" -- irrelevant on Stormy: everything here runs <= 480M,
   plenty for ROS). AI leans ALFA (stronger Linux track record, no fake-disk). On arrival: move the
   wlxUSB name + wifi-watchdog to the new adapter (both key on the rtw88 dongle today).
+
+## Second dining-room run (16:12) -- WEDGE AT THE SAME SPOT
+- context.txt updated + pushed (2bf609a) before this run. Keeper restored, re-docked.
+- 16:07:44 "usb 4-2.2: USB disconnect" of the DONGLE itself (before the run; user handling /
+  re-docking?) -> back 16:08:03. Dongle now plugs straight into the hub with its antennas = can be
+  knocked loose.
+- Run bags main/events_20261211-161227 (closed OK, metadata present). User: lost WiFi "at the same
+  place, just at the entrance to the dining room"; could kill everything but the bag (bag
+  procs had exited by 16:22).
+- Log: 16:18:21 "timed out to flush queue 1" x9 over 12 s -> 16:18:33 "failed to get tx report"
+  + BEACON-LOSS -> 16:18:34 DISCONNECTED from 7c:17 -> tried 7b:c7 -> 16:18:43 watchdog reload
+  -> 16:19:00 reconnected 7c:17, 16:19:14 "driver reload recovered". ~40 s outage.
+- get_throttled still 0x0, EXT5V 5.04 V -> not a power dip.
+- SAME SPOT (odom /odometry/local, both runs start at the dock (0,0); +x East):
+    12:52:04 hang at (+5.29, +1.09), stopped and turning in place (yaw +5 -> -73 -> -44 deg)
+    16:18:21 hang at (+5.05, +0.75), driving east at 0.10 m/s
+  No bump: max vertical IMU jolt in the 30 s before each = 0.2-0.6 m/s^2.
+  NEVER been there before: max x on 12-09 = +3.34, Study loop +0.12, venture +3.33. Both runs that
+  reached x ~5 hung within 35 s / 6 s of arriving (2 for 2). The spot is ~5 m east of the dock at
+  the dining-room entrance. Not the only trigger (12-06 wedges happened parked) but a reliable one.
+- All 4 Decos share 5 GHz channel 48 (7c:17, 7b:c7, 7c:b3, 7a:22:51:ee:92:7f) + hidden mesh BSSIDs.
+  HYPOTHESIS (unproven): mesh handoff boundary / strong co-channel Decos at that spot trips the
+  rtw88 firmware. (12-06 found no BTM/steering before freezes.) Tests offered: (1) PARKED at the
+  spot, stack down, iperf3 to LinuxBox 10 min; (2) PINNED to 7c:17 (NM bssid lock) and drive through.
+- Indicators launch orphaned after the frozen terminal closed -> SIGINT to launcher PID 76479 at
+  ~16:30, exited cleanly with indicators_node.
 - WiFi at 10:36 (53 min on the hub, incl. both runs): 0 tx report errors, 0 BEACON-LOSS.
