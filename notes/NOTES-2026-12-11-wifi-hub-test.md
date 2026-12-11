@@ -159,4 +159,27 @@ Incremental crash-guard note.
   quiet stretch was not a fix. Watchdog recovery works (~70 s outage).
 - Next options (from 12-06): different dongle -- recommend a MediaTek chipset (MT7612U / MT7921AU,
   in-kernel mt76 drivers); or out-of-tree 88x2bu driver; or newer kernel.
+
+## Afternoon: hardware shuffle (user), power check, replacement dongle
+- User hardware swap 13:23-13:43 (ALL events in this window are the user handling hardware):
+  13:23:01-13:24:25 66 BEACON-LOSS (no tx-report errors; antenna/dongle being handled);
+  13:25:55 dongle off the extension; 13:26:17 dongle DIRECT into hub port 2 (4-2.2), audio moved
+  to hub port 4 (4-2.4); 13:35:06 hub unplugged; 13:35:17-36 LD19 re-plugged (same blue port,
+  bus 2 port 1); 13:43:18 hub back on bus 4 port 2. NO extension cable any more.
+- wifi-watchdog FALLBACK VERIFIED live: 13:36:05 reload failed (dongle absent) -> 13:36:47
+  "fallback wlan0 up (192.168.68.96)"; 13:43:43 "wlxUSB healthy again; lowering fallback wlan0".
+- USB map (Pi 5 = 2 controllers, each 1 blue + 1 black port): OAK-D blue (bus 5, 5000M);
+  LD19 cp210x blue (bus 2 port 1, runs at 12M -- doesn't need the USB3 port); hub black (bus 4
+  port 2, 480M; Genesys 05e3:0610 is USB2-only so anything on it runs <= 480M); black bus 2 port 2 FREE.
+- POWER: get_throttled 0x0 (no undervoltage/throttle since boot 08:35, incl. all runs + the 12:52
+  wedge); EXT5V 5.04 V idle; usb_max_current_enable=1 (config.txt line 65, 1.6 A total USB);
+  no over-current in the kernel log. => the wedge is NOT a power event. Check get_throttled
+  (sticky) after each run. If it ever trips: power the hub from a buck converter (watch for hub
+  VBUS backfeed into the Pi).
+- REPLACEMENT DONGLE: Pi already has mt7921u (kernel 6.8.0-1062-raspi) + MT7961 firmware.
+  Candidates (both MT7921AU, 2x 5 dBi, 2.4/5/6 GHz): EDUP AX3000M B0CZ82RM5L $26.99 (ships a
+  Windows-driver "U disk" -> may need usb_modeswitch); ALFA AWUS036AXM B0C7VLCK7V $41.83 (user
+  returned one earlier as "not true USB 3.0" -- irrelevant on Stormy: everything here runs <= 480M,
+  plenty for ROS). AI leans ALFA (stronger Linux track record, no fake-disk). On arrival: move the
+  wlxUSB name + wifi-watchdog to the new adapter (both key on the rtw88 dongle today).
 - WiFi at 10:36 (53 min on the hub, incl. both runs): 0 tx report errors, 0 BEACON-LOSS.
