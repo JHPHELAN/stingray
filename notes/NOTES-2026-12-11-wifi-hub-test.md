@@ -51,3 +51,21 @@ Incremental crash-guard note.
 - Pass/fail: count "failed to get tx report" + wifi-watchdog recoveries on path 4-2.4 from 09:43,
   across boots (journalctl _TRANSPORT=kernel --since "2026-12-11 09:43"). Need several hours incl.
   a loaded run; the old drop rate was ~1 per 50 min.
+
+## Continue-run attempt 1 (expand the 12-09 keeper) -- ABORTED: rtabmap sync wedged by AI probes
+- Preflight 09:55: live db cmp-identical to rtabmap-final-20261209-1909.db; no stale procs.
+- House lights + Stormy headlights on (12-09 map was made in the evening).
+- T1 hardware, T2 rtabmap (12-06 continue command, delete_db_on_start:=false), T3 bags
+  (main/events_20261211-100237). Locked at the dock: "local map=574" (keeper WM 573) ~10:04:43.
+- 10:05:11 the AI ran 7 PARALLEL `timeout 8 ros2 topic hz` probes over ssh (incl. raw
+  /oak/rgb/image_rect + /oak/stereo/image_raw). They HUNG -- `timeout` did not kill them.
+  Last /rtabmap/info 10:05:34; T2 then "Did not receive data since 5 seconds" forever.
+  T1 10:06:39-10:07:34: bno08x bundle timeouts, RoboClaw read TIMEOUTs, EKF "failed to meet
+  update rate". Probes kill -9'd ~10:07:30; T1 went quiet, rtabmap never recovered.
+- Bag check after shutdown: ALL rtabmap inputs flowed the whole time (odom/scan/imu/odometry_local
+  10:02:40-10:18:03, max gap 0.4 s; OAK rgb+depth 5 Hz through 10:17:45 in the event ring).
+  So the inputs never died -- rtabmap's approx-sync stopped firing. It still saved on Ctrl-C
+  (10:18:14, 713 MB). Event fired 10:17:47.
+- LESSON: NO live `ros2 topic hz/echo` probes from the AI during a run (esp. raw image topics,
+  never several in parallel). Check rates afterwards from the main bag instead.
+- WiFi at 10:19 (36 min on the hub): 0 tx report errors, 0 BEACON-LOSS.
