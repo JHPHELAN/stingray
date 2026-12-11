@@ -39,3 +39,15 @@ Incremental crash-guard note.
 - CORRECTION to context.txt / 12-07 + 12-09 notes: "0 freezes since the move" is WRONG. The dongle
   froze 8 times on the DIRECT cable in the ~2.5 h after the move. The quiet period starts with
   the 12-06 evening reboot, not with the move. Evidence for "the hub was the cause" is weak.
+  (Root cause of the bad conclusion: counting with journalctl -k = current boot only.)
+
+## HUB TEST STARTED 09:43 CST 12-11 (dongle back behind the hub)
+- User swap ~09:42: Genesys hub plugged into Pi bus 4 port 2 (where the direct extension was);
+  dongle stays zip-tied to the rear caster support on its extension cable, now into hub port 4.
+- lsusb -t 09:47: hub 4-2 (bus-powered); USB audio 4-2.3; dongle rtw_8822bu 4-2.4 (480M).
+  Same bus as the 12-06 failures (then 4-2.1 / 4-2.2).
+- No reboot for the swap (Pi up since ~08:36). rtw_8822bu deregistered/re-registered 09:42:50-52
+  (driver reload while the dongle was unplugged), dongle enumerated 09:43:20, associated 09:43:35.
+- Pass/fail: count "failed to get tx report" + wifi-watchdog recoveries on path 4-2.4 from 09:43,
+  across boots (journalctl _TRANSPORT=kernel --since "2026-12-11 09:43"). Need several hours incl.
+  a loaded run; the old drop rate was ~1 per 50 min.
