@@ -386,7 +386,7 @@ Network:
       BAG afterwards (per-topic counts/gaps), NOT with live `ros2 topic hz` during the run (see
       AI sessions below). rtabmap survived it once and hung once (12-06).
       ROOT CAUSE SETTLED 2026-12-11: the RTL8812BU dongle / rtw88 driver itself -- NOT the USB hub,
-      cable, power or coverage. It wedged 8x on a DIRECT extension cable (12-06 15:06-17:41) and
+      cable, power, coverage or location. It wedged 8x on a DIRECT extension cable (12-06 15:06-17:41) and
       again ON THE HUB 12-11 12:52:04 (5 min into a mapping run, 3 h 09 min after moving back to
       the hub). The "0 freezes since the move" claim of 12-07/12-09 was WRONG: it was counted with
       `journalctl -k` (CURRENT BOOT ONLY) and the 12-06 evening reboot hid the direct-cable freezes.
@@ -396,7 +396,16 @@ Network:
       get_throttled = 0x0 all day incl. the wedge (sticky bits -- check after each run), EXT5V
       5.04 V, usb_max_current_enable=1 (config.txt, 1.6 A total USB), no over-current.
       Watchdog fallback VERIFIED 12-11 13:36 (wlan0 up at 192.168.68.96, lowered again when
-      wlxUSB came back); outage per wedge ~70 s.
+      wlxUSB came back); outage per wedge ~40-70 s (VSCode needs a window reload afterwards; a
+      "frozen" bag terminal usually means the recorders already exited -- check for metadata.yaml).
+      12-11 wedges: 12:52 + 16:18 at the dining-room entrance (odom ~(+5.1, +0.9), 5 m east of
+      the dock) and 16:52 PARKED AT THE DOCK at -46 dBm -> location/motion NOT required; ~3 per
+      4 h of running. Dining room = weakest 5 GHz area (-68..-70 dBm, tx 27-40 Mbit/s, roams to
+      7b:c7) but a monitored drive through it did not wedge. All 4 Decos share 5 GHz ch 48.
+      Monitoring without ROS: ~/claude-probe/wifimon.sh OUT (1 Hz iw link/station dump + EXT5V +
+      get_throttled + temp) + `ping -D -O -i 0.2 -I wlxUSB 192.168.68.1` + filtered journalctl -f,
+      started with setsid nohup into ~/claude-probe/wifimon-<stamp>/ (pids file; kill the process
+      groups). Ping -I wlxUSB reports losses after a driver reload even when the link is back.
       FIX PLANNED: replace with a MediaTek MT7921AU dongle (in-kernel mt7921u, mt76 family; driver +
       MT7961 firmware already on the Pi, kernel 6.8.0-1062-raspi). Candidates: ALFA AWUS036AXM
       (preferred: Linux track record, no fake driver disk) or EDUP AX3000M (ships a Windows-driver

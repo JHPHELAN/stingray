@@ -208,4 +208,47 @@ Incremental crash-guard note.
   spot, stack down, iperf3 to LinuxBox 10 min; (2) PINNED to 7c:17 (NM bssid lock) and drive through.
 - Indicators launch orphaned after the frozen terminal closed -> SIGINT to launcher PID 76479 at
   ~16:30, exited cleanly with indicators_node.
+- User: Stormy has driven well past that spot BEFORE without incident (pre-12-06, before the
+  dongle fault existed; AI's "never been there" covered only bags from 12-09 on). Only an
+  oriental rug there, like the one outside the Study.
+
+## Monitored drive (16:41) dock -> dining room -> dock -- no wedge on the drive; WEDGE AT THE DOCK
+- Monitors (no ROS; local files, survive outages), started 16:37:15:
+  ~/claude-probe/wifimon.sh (NEW: 1 Hz iw link/station dump + EXT5V + get_throttled + temp),
+  ping -D -O -i 0.2 -I wlxUSB 192.168.68.1, filtered journalctl -f.
+  Output dir /home/ubuntu/claude-probe/wifimon-20261211-163715/ (link.log, ping.log, journal.log).
+  Stopped ~17:01. CAVEAT: after a driver reload, `ping -I wlxUSB` keeps reporting losses (iface
+  recreated) -- discount ping loss after a reload.
+- Baseline at the dock: 7c:17 -47 dBm, tx 527 / rx 702 Mbit/s, 5.07 V, 51.6 C, ping ~2 ms.
+- Run (bags main/events_20261211-164144, closed OK; rtabmap session 2 from 16:39:44): user drove
+  "well into the dining room and back without incident". Dining room = WEAK: wpa_supplicant
+  SIGNAL-CHANGE -68 dBm 16:44:55 (txrate 40.5), link.log min -70 dBm 16:47:10 (tx 27 Mbit/s);
+  ~115 s roamed to 7b:c7; ping trouble clusters 16:39:42 (8 s slow), 16:44:55-16:45:12 (19 loss),
+  16:46:55-16:47:14 (23 loss, 23 > 100 ms); max rtt 238 ms. No firmware errors on the drive.
+- Back at the dock ~8 min: 16:52:22 "timed out to flush queue" x6 -> 16:52:29 "failed to get tx
+  report" + BEACON-LOSS -> 16:52:32 disconnected 7c:17 -> 16:52:48 watchdog reload (usb 4-2.2
+  reset) -> 16:53:06 reconnected at -46 dBm -> 16:53:20 recovered. VSCode dropped; bag "wouldn't
+  close" from the frozen terminal (the recorders had exited and wrote metadata).
+- Power during the monitored hour: 5 V 4.99-5.07 V, throttled 0x0 every second, temp max 60.4 C.
+- => The spot is NOT required: wedges at the spot (12:52, 16:18) AND parked at the dock at strong
+  signal (16:52). The dining room is the weakest area on 5 GHz (-68..-70 dBm, roams) but the
+  monitored drive through it did not wedge.
+
+## RECAP (close-out)
+- HUB TEST answered: the RTL8812BU / rtw88 dongle wedges on the hub too (and did 8x on the direct
+  cable 12-06). The 12-07/12-09 "fixed by bypassing the hub" conclusion was a journalctl -k
+  (current-boot-only) artifact. Power ruled out (throttled 0x0 all day, 5 V 4.99-5.07).
+- Wedges today: 12:52 (dining-room entrance), 16:18 (same spot), 16:52 (parked at the dock).
+  Watchdog reloads today 6 = those 3 + 3 from unplugging the dongle (09:42 hub move, 13:36 + 13:41
+  hardware shuffle). Each wedge ~40-70 s of radio outage; VSCode needs a window reload.
+  28 "failed to get tx report" since 09:43. Watchdog wlan0 fallback verified (13:36).
+- FIX: replace with an MT7921AU dongle (ALFA AWUS036AXM preferred, EDUP AX3000M alt.); driver +
+  firmware already on the Pi. On arrival: move wlxUSB naming + wifi-watchdog over.
+- Mapping: run 1 aborted (AI topic-hz probes wedged rtabmap's sync); Study loop fused -> NEW KEEPER
+  rtabmap-final-20261211-1034.db; venture re-drive (candidate 1234) not kept (foyer offset,
+  thicker walls). New signed red/green diff tool map_diff.py (aligns by .yaml origin).
+- Rviz "map vanished" = Map display Volatile after an Rviz restart (fix: Transient Local).
+- Live ~/.ros/rtabmap.db holds sessions 0 + 1 + the monitored-drive session 2 (786 rows, 16:39:44)
+  -> RESTORE the 1034 keeper before the next run.
+- Indicators launch (StormyUp, ~16:38) left running at close-out.
 - WiFi at 10:36 (53 min on the hub, incl. both runs): 0 tx report errors, 0 BEACON-LOSS.
