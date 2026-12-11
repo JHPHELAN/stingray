@@ -99,4 +99,19 @@ Incremental crash-guard note.
   rtabmap-20261211-signed-diff_4x.png: desk outline GREEN; Study walls show thin red/green pairs
   (~1-cell shifts); a red "T" near the Study's bottom wall = something gone since 12-09 (moved
   chair?); elsewhere scattered speckle only. Origins identical [-3.74319, -2.61737].
+
+## Venture-out attempts (11:44 and 11:54) -- no driving; "map vanished from Rviz" = Rviz QoS
+- 11:44 launch locked (local map 696), then backed out to hot-swap the battery (batteries
+  HOT-SWAP; kidnap the robot only with the stack DOWN). Keeper restored, relaunch 11:53:57.
+- User stepped away; on return RELAUNCHED Rviz (LinuxBox) -> no map -> suspected a failed keeper
+  copy and stopped (rtabmap SIGINT 12:13:40, saved 1.09 GB incl. the idle session).
+- Keeper DID load: log "Using database ... (780 MB)", "Working Memory = 695, Local map = 695",
+  "2D occupancy grid map loaded (388x155)". WM stayed 696 for 20 min (no motion: bag
+  main_20261211-115420 odom path 0.00 m, NO /diff_cont/cmd_vel topic at all -- nobody drove).
+- Cause: rtabmap publishes /map latched and ONLY when the map changes; a parked robot never
+  changes it. LinuxBox ~/.rviz2/default.rviz Map = Transient Local (would get it), but
+  articubot_one config/map.rviz Map /map = VOLATILE (gets nothing after a mid-run Rviz restart).
+  Fix in the moment: Rviz Map display -> Topic -> Durability Policy = Transient Local (or nudge
+  the robot). Reliable keeper check = T2 startup line "Working Memory = 695".
+- WiFi at 12:15: 0 tx report errors, 0 BEACON-LOSS since 09:43 (~2.5 h on the hub, no reboot).
 - WiFi at 10:36 (53 min on the hub, incl. both runs): 0 tx report errors, 0 BEACON-LOSS.
