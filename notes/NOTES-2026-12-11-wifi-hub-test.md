@@ -139,4 +139,24 @@ Incremental crash-guard note.
   in the west half visibly THICKER. Final map shows an OFFSET, not a residual tilt. The Study desk
   outline added this morning is now partly RED (lost). No doubled/ghost walls. No new territory
   (all areas were already in the 12-09 map).
+
+## Dining-room run (12:46:55) -- WIFI DONGLE WEDGED ON THE HUB at 12:52:04
+- Keeper restored first (db: sessions 0 + 1 + new session 2 from 12:46:55, 398 rows).
+- User: lost contact at the START OF THE DINING ROOM; no joystick, no trigger; StormyUp terminals
+  dead; VSCode window reloaded -> trigger worked; bag "wouldn't close"; stopped rtabmap + launch.
+- Pi log (no reboot; up since 08:35:47):
+  12:52:04-12:52:17 "failed to get tx report from firmware" every ~2 s + BEACON-LOSS (14 kernel
+  errors), 12:52:17 DISCONNECTED from 7c:17 (reason 4, local), auth to 7c:b3 failed,
+  12:52:46 wifi-watchdog "cannot reach 192.168.68.1; reloading rtw88_8822bu",
+  12:53:02 associated to 7b:c7, 12:53:16 "driver reload recovered wlxUSB", 12:57:42 back on 7c:17.
+  NOTHING in the 3 min before 12:52:04 (no roam/scan). Signal afterwards at the dining-room
+  entrance: -48 dBm, rx 702 / tx 351 Mbit/s (strong) -> not coverage.
+- Bags main/events_20261211-124707 DID close (metadata.yaml 12:54:08). db saved 12:54:29.
+  Partial one-way session into the dining room -- NOT kept; restore the 1034 keeper before the next run.
+- HUB TEST RESULT: wedge on the hub after 3 h 09 min (first since the 09:43 swap). Same rtw88
+  firmware TX-hang signature as 12-06. With 8 wedges on the DIRECT cable on 12-06, the USB path
+  (hub vs direct) is NOT the cause -- it's the RTL8812BU dongle / rtw88 driver. The 12-07..12-11
+  quiet stretch was not a fix. Watchdog recovery works (~70 s outage).
+- Next options (from 12-06): different dongle -- recommend a MediaTek chipset (MT7612U / MT7921AU,
+  in-kernel mt76 drivers); or out-of-tree 88x2bu driver; or newer kernel.
 - WiFi at 10:36 (53 min on the hub, incl. both runs): 0 tx report errors, 0 BEACON-LOSS.
