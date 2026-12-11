@@ -88,4 +88,15 @@ Incremental crash-guard note.
   differ (rtabmap-20261211-diff_4x.png) -- mostly 1-cell edge shifts along walls/ray ends from the
   re-optimization; lower-left room interior outline (desk?) now solid. No ghost walls seen.
   Windows copies: C:\Users\jhphe\claude-probe\maps\.
+- User: the solid lower-left interior outline IS THE DESK (lower-left room = the Study).
+- NEW KEEPER (user, ~10:50) = /home/ubuntu/rtabmap-final-20261211-1034.db; live ~/.ros/rtabmap.db
+  cmp-identical. 12-09 1909 keeper becomes an archive (still the undo for this session).
+- SIGNED DIFF (user likes it -- "like subtraction images in radiology"; wants RED = deleted,
+  GREEN = added): new script /home/ubuntu/claude-probe/map_diff.py (Windows copy
+  C:\Users\jhphe\claude-probe\map_diff.py): python3 map_diff.py OLD.pgm NEW.pgm OUT.png [scale]
+  (faded OLD underneath; occupied = pgm < 50; maps must share size + .yaml origin).
+  12-09 -> 12-11: occupied 3378 -> 3589; deleted 406, added 617, unchanged 2972.
+  rtabmap-20261211-signed-diff_4x.png: desk outline GREEN; Study walls show thin red/green pairs
+  (~1-cell shifts); a red "T" near the Study's bottom wall = something gone since 12-09 (moved
+  chair?); elsewhere scattered speckle only. Origins identical [-3.74319, -2.61737].
 - WiFi at 10:36 (53 min on the hub, incl. both runs): 0 tx report errors, 0 BEACON-LOSS.
