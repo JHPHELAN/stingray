@@ -1,0 +1,41 @@
+# NOTES 2026-12-11 — Testing the "USB hub causes the WiFi drops" theory
+
+Machine: AI session on HankRearden (Claude, local stingray-repo window), reading the Pi over ssh.
+Incremental crash-guard note.
+
+## SESSION ROUTINES — do these EVERY session (carry this block forward)
+### OPEN — "Read, Recall, Pull"
+1. READ: .github/copilot-instructions.md AND context.txt (both canonical in THIS repo root).
+   On the Pi: PULL FIRST, then read. Pi path of this repo: /home/ubuntu/stingray.
+2. RECALL: read the NEWEST notes/NOTES-YYYY-MM-DD-*.md BY DATE, state back where we left off,
+   wait for the user to confirm. Skills are Pi-local (/home/ubuntu/.copilot/skills).
+3. PULL: git pull --ff-only on the repo(s) you'll touch (stingray main; articubot_one exploration).
+### DURING — commit the day's note INCREMENTALLY as findings land (local commits as crash guards).
+### CLOSE — "Recap, Remember, Push"
+1. RECAP. 2. REMEMBER: finish this note AND update context.txt (stable facts only).
+3. PUSH (notes/context -> JHPHELAN/stingray main; robot code -> JHPHELAN/articubot_one exploration).
+
+## Startup state
+- stingray main up to date at ab2864d. Pi up 49 min at 09:25 (booted ~08:36 today).
+- User goal: test the theory that the USB hub causes the WiFi drop (~every 50 min).
+  Dongle currently on the direct USB extension into the Pi (bypass since 12-06 15:06).
+- Current lsusb -t: dongle rtw_8822bu DIRECT on bus 4 port 2 (480M); OAK-D pre-boot on bus 4
+  port 1; the Genesys 05e3:0610 hub is now on bus 2 port 2 (the LD19 cp210x controller) with the
+  Unitek USB audio adapter on it.
+
+## Kernel log audit (all boots; NOTE: journalctl -k implies the CURRENT boot only -- use
+## journalctl _TRANSPORT=kernel --since ... to count across boots)
+- "failed to get tx report" per day: 12-05 12, 12-06 95, 12-07..12-11 ZERO.
+- By dongle USB path: 4-2.1 (on hub) 12, 4-2.2 (on hub) 35, 4-2 (DIRECT, after the move) 60.
+- 12-06 errors per hour: 10h 8, 11h 14, 12h 2, 13h 11, [move to direct cable 15:06],
+  16h 54, 17h 5, 19h 1.
+- wifi-watchdog after the move (12-06): recoveries at 16:15, 16:20, 16:26, 16:31, 16:47, 16:53,
+  17:35, 17:41 (about every 5 min in the 16h burst), all on the direct cable (no re-enumeration
+  of 4-2 after 15:06).
+- At 16:28 the Genesys hub was plugged into bus 2 (2-2) with the USB audio, a Logitech receiver
+  and a Dell keyboard -- AFTER the 16:14 burst had started, and on the other controller.
+- A reboot is likely around 19:37 on 12-06 (boot boundary + keyboard re-enumerating). Since then:
+  zero errors through 12-07..12-11, including the loaded 43-min mapping run 12-09.
+- CORRECTION to context.txt / 12-07 + 12-09 notes: "0 freezes since the move" is WRONG. The dongle
+  froze 8 times on the DIRECT cable in the ~2.5 h after the move. The quiet period starts with
+  the 12-06 evening reboot, not with the move. Evidence for "the hub was the cause" is weak.
