@@ -114,4 +114,29 @@ Incremental crash-guard note.
   Fix in the moment: Rviz Map display -> Topic -> Durability Policy = Transient Local (or nudge
   the robot). Reliable keeper check = T2 startup line "Working Memory = 695".
 - WiFi at 12:15: 0 tx report errors, 0 BEACON-LOSS since 09:43 (~2.5 h on the hub, no reboot).
+
+## Venture-out run (12:22-12:34): hall / foyer / guest nook / stairway / back to Study
+- Keeper was NOT re-copied first, so the idle 11:54 session (map 2, 1 graph node) is in the db.
+  Harmless. Lock at the dock: local map 697. Map back in Rviz after switching Map to Transient Local.
+- User: foyer "wants to tilt before it corrects"; bumped the Study door edge on return, seemed to
+  recover; map "a bit messier", unsure about keeping. Event fired, clean shutdown (db 1.29 GB 12:34:51).
+- Bag main_20261211-122215: drive 12:22:18-12:34:37, odom path 20.3 m.
+  BUMP = 12:30:35: horizontal IMU accel 3.57 m/s^2 (next largest 1.96) and wheels said -0.25 rad/s
+  while the gyro said +0.40 (|diff| 0.65; every other moment <= 0.18) = wheels slipped while the
+  robot pivoted off the door edge. Brief.
+- db (sessions 0 keeper-base 2498 rows, 1 Study 550, 2 idle 1127, 3 venture 710; integrity ok):
+  session 3 closures -> session 0: 35 global + 31 local-space; -> session 1: 4 + 1; -> session 2: 1
+  global; within session 3: 1 global + 6 local-space (loop closed). 0 degenerate, weak 7 -> 11.
+  NeighborLinkRefining by session: 0 86%, 1 92%, 3 90% (253/281).
+- CANDIDATE (not keeper): /home/ubuntu/rtabmap-final-20261211-1234.db. Export
+  rtabmap-20261211-venture{.pgm,.yaml,_4x.png}: 389x151, origin y moved +0.30 m (bottom edge 6
+  cells up, top 1 cell up) -- map_diff.py now ALIGNS BY .yaml ORIGIN (union canvas); re-check of
+  12-09 -> study reproduced 406/617 exactly.
+- Signed diff study(keeper) -> venture (rtabmap-20261211-venture-signed-diff_4x.png): occupied
+  3589 -> 3935 (+10%), deleted 909, added 1255. Systematic red/green PAIRS = ~1-cell (5 cm) wall
+  shifts, strongest in the foyer (upper-left room: top wall red above/green below = shifted south,
+  bottom wall thick green band) and the room south of the hallway (bottom wall up one cell); walls
+  in the west half visibly THICKER. Final map shows an OFFSET, not a residual tilt. The Study desk
+  outline added this morning is now partly RED (lost). No doubled/ghost walls. No new territory
+  (all areas were already in the 12-09 map).
 - WiFi at 10:36 (53 min on the hub, incl. both runs): 0 tx report errors, 0 BEACON-LOSS.
