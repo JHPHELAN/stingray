@@ -95,6 +95,8 @@ Session rituals:
       the first 0.5 s after startup = the RoboClaw settling at power-up; IGNORE (any later ones are real).
       Main battery reading is BUS voltage after the bench-supply Schottky diode (15.00 V PSU ->
       ~14.2 V reported); cal main_battery_offset -1.525 (09-04).
+      Batteries HOT-SWAP (no Pi reboot). To swap mid-session, stop the stack first, then "kidnap"
+      (lift/move) the robot; re-dock before relaunching (a move while rtabmap runs isn't in odom).
     Pololu 50:1 12V 64 CPR encoder = 3200 count/revolution
     RIGHT WHEEL — intermittent "circling / pivoting around the right wheel": occasionally the
       robot pivots around the right wheel mid-drive (aborted a run 2026-10-19 and the first
@@ -198,13 +200,22 @@ Session rituals:
       roboclaw_driver twist.covariance[7] = 0.1 (now upstream: Mike merged PR #5 2026-12-07). Verified: EKF vy
       variance = vx = 0.046, flat. With the fix, a FRESH map at the DEFAULT OptimizeMaxError
       (3.0, no workaround needed) has 0 degenerate links, 30 global + 14 proximity closures.
-      CURRENT KEEPER (2026-12-09) = /home/ubuntu/rtabmap-final-20261209-1909.db (637 MB, ONE
+      CURRENT KEEPER (2026-12-11) = /home/ubuntu/rtabmap-final-20261211-1034.db (780 MB, WM 695,
+      TWO sessions: the 12-09 fresh map + a 12-11 continue-run Study loop around the desk that
+      fused with 29 global + 14 proximity cross-session closures, 0 degenerate links; same
+      389x156 extent; desk outline now solid; PNG /home/ubuntu/rtabmap-20261211-study_4x.png).
+      Keeper loaded OK = T2 startup line "Working Memory = 695, Local map = 695" (more reliable
+      than Rviz). A 12-11 hall/foyer/nook/stairway re-drive (candidate rtabmap-final-20261211-1234.db)
+      was NOT kept: well fused but no new ground, foyer offset ~5 cm and walls thicker (+10%
+      occupied cells). PREVIOUS KEEPER (2026-12-09) = /home/ubuntu/rtabmap-final-20261209-1909.db
+      (637 MB, ONE
       fresh session, LD19 NearFilter OFF: study, hallway, foyer, guest suite nook, piano area,
       stairway; 19.45 x 7.8 m; PNG /home/ubuntu/rtabmap-20261209-fresh_4x.png; user: "looks just
       like Rviz"). 38 global + 24 proximity closures, 0 degenerate links. Walls visibly THINNER
       (1-2 cells) than the filter-ON maps. Older keepers (12-06 1335/1213/1100/0947, 12-05 1358,
       11-15) are archives only -- all built from the half-blanked filter-ON scan.
-      Live ~/.ros/rtabmap.db = the current keeper. Odometry is to scale (tape check 12-06: dock
+      Live ~/.ros/rtabmap.db = the current keeper (RESTORE it with cp before each run unless the
+      last session was kept). Odometry is to scale (tape check 12-06: dock
       center to the study French door threshold = 120 cm). The old 10-20 cm thick walls (12-06,
       worst on the north foyer wall; NOT the lidar mount, turn smear or grid range) were most
       likely the filter-ON short scan; the filter-OFF map is much cleaner.
@@ -221,6 +232,12 @@ Session rituals:
       degenerate check; bag_stats.py = scan quality + refining by motion; refine_where.py =
       where refining fails; db_refine.py = refining acceptance from a db's Statistics table,
       works on rtabmap-reprocess outputs too). Run with ROS sourced, WITHOUT python3 -I.
+      map_diff.py (12-11) = SIGNED map diff, the keeper-decision tool (user: "like subtraction
+      images in radiology"): python3 map_diff.py OLD.pgm NEW.pgm OUT.png [scale] -> faded OLD map,
+      RED = occupied only in OLD (deleted), GREEN = occupied only in NEW (added); aligns by the
+      .yaml origins (sizes may differ). Red/green PAIRS along a wall = the wall moved (ghosting
+      signature). Make the PGMs with rtabmap-export --map (below). Windows copies of the scripts
+      and map PNGs: C:\Users\jhphe\claude-probe\ (maps\).
       Lock-watch lesson: the closure fields in /rtabmap/info are unreliable to watch live (a
       proximity_detection_id watcher missed ~150 proximity closures). Count closures from the db
       afterwards (sqlite Link table: type 1 global, 2 local-space; halve, stored both directions)
@@ -269,6 +286,10 @@ Session rituals:
       with RMW+CYCLONEDDS_URI set). WORKAROUND: have the agent run live-topic commands via
       `ssh ubuntu@192.168.68.66 '...'` (Pi to itself, key authorized, .bashrc has no interactive
       guard so remote commands get the full ROS env). Verified 2026-12-05.
+      NEVER DURING A RUN (12-11): 7 parallel `timeout 8 ros2 topic hz` probes (incl. raw OAK image
+      topics) HUNG (timeout didn't kill them), and rtabmap's approx-sync stopped 23 s later and never
+      recovered (all inputs kept flowing -- bag proved it); run aborted. While the stack runs, the
+      agent stays off DDS; check rates afterwards from the main bag (rosbag2_py counts/gaps).
       STOPPING A DETACHED STACK (after a VSCode drop the terminals are gone but the processes run
       on; learned 12-06): (1) rtabmap: ONE SIGINT by PID to the rtabmap_slam/rtabmap process,
       then WAIT for it to exit (it saves the db); a 2nd SIGINT a few seconds later kills it
@@ -286,6 +307,11 @@ Session rituals:
       ~8 s; slow enough for clean lidar scans while mapping); hold RB (turbo) = 1.5 rad/s. Verified
       commanded = wheels = gyro within ~3%. LB must be held to drive.
     Rviz2
+      Map display must be Durability Policy = TRANSIENT LOCAL to see rtabmap's /map after Rviz is
+      (re)opened mid-run: rtabmap publishes /map latched and ONLY when the map changes, so a parked
+      robot sends nothing new (12-11 "map vanished" scare; the keeper had loaded fine).
+      ~/.rviz2/default.rviz = Transient Local (OK); articubot_one config/map.rviz = Volatile.
+      Quick fix in Rviz: Map -> Topic -> Durability Policy -> Transient Local (or nudge the robot).
     IP 192.168.68.99, user ubuntu. From Stormy: ssh linuxbox
       (key-based, passwordless; NOPASSWD sudo enabled 2026-10-05, /etc/sudoers.d/90-ubuntu-nopasswd).
     ROS2 apt channel switched stable ros2 -> ros2-testing on 2026-10-05 to match Stormy
@@ -339,7 +365,8 @@ Network:
     Master Closet Deco = gateway at 192.168.68.1 (between fiber modem and rest).
     Sewing, Study, and Breakfast Deco = follower units.
   Stingray (192.168.68.66, DHCP reservation).
-    Primary link: WiFi. Realtek RTL8812BU USB dongle, iface wlxUSB.
+    Primary link: WiFi. Realtek RTL8812BU USB dongle, iface wlxUSB (to be replaced by an
+      MT7921AU dongle -- see KNOWN FAULT below).
       5 GHz SSID H0bb1tH0l3; 2.4 GHz intentionally disabled at client.
       Currently USB 2 High-Speed, ~250 Mbit/s TCP ceiling to wired peers.
       Firmware /lib/firmware/rtw88/rtw8822b_fw.bin.zst updated 2026-08-28 to linux-firmware.git v30.20.0.
@@ -355,20 +382,33 @@ Network:
       (/usr/local/bin/wifi-watchdog.sh via wifi-watchdog.timer every 60 s: ping 192.168.68.1 over
       wlxUSB; on failure modprobe -r/modprobe rtw88_8822bu; if still dead, nmcli up wlan0
       fallback 192.168.68.96). Effects: VSCode drops; Cyclone logs "ddsi_udp_conn_write ... failed"
-      (even Pi-local traffic goes via 192.168.68.66). After a freeze CHECK before writing a run
-      off: ssh rates of /oak/*, /scan, /odometry/local AND /rtabmap/info (~1 Hz) + Rviz. rtabmap
-      survived it once and hung once (12-06). USB layout (lsusb -t 12-06): dongle 0bda:b812 on a
-      Genesys 05e3:0610 USB2 hub (bus 4) shared with a Unitek USB audio adapter; the OAK-D is on the
-      same controller (bus 4 idle / bus 5 USB3); the LD19 cp210x is on the OTHER controller (bus 2).
-      The OAK-D has its own power take-off from the 52Pi PD board (not Pi USB power). Since no
-      software changed, suspect the physical path: dongle, hub, cable, heat. BYPASS TEST STARTED
-      end of 12-06 (15:06): dongle moved to a direct extension cable into a Pi USB2 port (bus 4
-      port 2, Genesys hub removed along with the Unitek audio adapter); link -37 dBm, 780 Mb/s.
-      If freezes stop over the next sessions, the hub was the cause. Status 12-07: 0 freezes in
-      ~6.5 h since the move (vs 5 in ~5 h before) BUT mostly idle. 12-09: 0 errors through a LOADED
-      43-min full-stack mapping run (+ ~1 h up) = strong evidence the hub was the cause; keep watching.
-      Check: journalctl -k --since today | grep -c 'failed to get tx report' Software
-      fix candidates: out-of-tree 88x2bu driver, newer kernel, or a different dongle.
+      (even Pi-local traffic goes via 192.168.68.66). After a freeze, check the run from the MAIN
+      BAG afterwards (per-topic counts/gaps), NOT with live `ros2 topic hz` during the run (see
+      AI sessions below). rtabmap survived it once and hung once (12-06).
+      ROOT CAUSE SETTLED 2026-12-11: the RTL8812BU dongle / rtw88 driver itself -- NOT the USB hub,
+      cable, power or coverage. It wedged 8x on a DIRECT extension cable (12-06 15:06-17:41) and
+      again ON THE HUB 12-11 12:52:04 (5 min into a mapping run, 3 h 09 min after moving back to
+      the hub). The "0 freezes since the move" claim of 12-07/12-09 was WRONG: it was counted with
+      `journalctl -k` (CURRENT BOOT ONLY) and the 12-06 evening reboot hid the direct-cable freezes.
+      COUNT ACROSS BOOTS: journalctl _TRANSPORT=kernel --since "YYYY-MM-DD HH:MM" | grep -c
+      'failed to get tx report' (also grep -c BEACON-LOSS on the full journal). No warning before a
+      wedge (no roam/scan); signal afterwards -48 dBm. POWER RULED OUT 12-11: vcgencmd
+      get_throttled = 0x0 all day incl. the wedge (sticky bits -- check after each run), EXT5V
+      5.04 V, usb_max_current_enable=1 (config.txt, 1.6 A total USB), no over-current.
+      Watchdog fallback VERIFIED 12-11 13:36 (wlan0 up at 192.168.68.96, lowered again when
+      wlxUSB came back); outage per wedge ~70 s.
+      FIX PLANNED: replace with a MediaTek MT7921AU dongle (in-kernel mt7921u, mt76 family; driver +
+      MT7961 firmware already on the Pi, kernel 6.8.0-1062-raspi). Candidates: ALFA AWUS036AXM
+      (preferred: Linux track record, no fake driver disk) or EDUP AX3000M (ships a Windows-driver
+      "U disk" -> may need usb_modeswitch). "True USB 3.0" does NOT matter on Stormy (everything
+      runs <= 480M; plenty). On arrival: move the wlxUSB name + wifi-watchdog (rtw88_8822bu module
+      reload) over to the new adapter.
+      USB LAYOUT (12-11 13:43; Pi 5 = 2 controllers, each 1 blue USB3 + 1 black USB2 port):
+      OAK-D blue (bus 5, 5000M; own power take-off from the 52Pi PD board); LD19 cp210x blue
+      (bus 2 port 1, runs at 12M -- doesn't need the USB3 port); Genesys 05e3:0610 USB2-only hub
+      (bus-powered) in black bus 4 port 2 with the dongle DIRECT in hub port 2 (4-2.2, no extension
+      cable) and the Unitek USB audio in hub port 4; black bus 2 port 2 FREE. If get_throttled ever
+      trips, power the hub from a buck converter (watch for hub VBUS backfeed into the Pi).
   Study Deco -> TL-SG108 gigabit switch (wired) fans out to:
     LinuxBox at 192.168.68.99 (enp3s0f1). Roles: joystick, Rviz2, iperf3 -s (systemd, always on).
     LinuxBox WiFi wlp2s0 at 192.168.68.98 (rarely used).
