@@ -69,3 +69,23 @@ Incremental crash-guard note.
 - LESSON: NO live `ros2 topic hz/echo` probes from the AI during a run (esp. raw image topics,
   never several in parallel). Check rates afterwards from the main bag instead.
 - WiFi at 10:19 (36 min on the hub): 0 tx report errors, 0 BEACON-LOSS.
+
+## Continue-run 2 (Study loop around the desk) -- CLEAN, fused
+- Keeper restored before relaunch (db now: session 0 = 12-09, 2498 Node rows; session 1 = today
+  10:24:55-10:34:32, 550 rows). No AI probes during the run; no WiFi alarm (user choice).
+- Lock at the dock (waited ~108 s, cmd_vel gap), drove 10:25:42-10:31:39 around the desk and back
+  to the dock. A few rejected closures early (normal pre-lock). Event fired at the end.
+  At the dock: id 3036, local map/WM 695 (keeper 573). Clean Ctrl-C save 780 MB.
+- Bag main_20261211-102507: odom 30.00, imu 50.01, odometry/local 20.00, scan 9.90,
+  rtabmap/info 0.96 Hz; max gaps <= 0.1 s (rtabmap 2.2 s). No starvation.
+- db_links.py: neighbor 693, global 67 (38 keeper + 29 today), local-space 38 (24 + 14).
+  Cross-session closures today->keeper: 29 global + 14 local-space. 0 today-only closures.
+  0 degenerate neighbor links; 7 weak (y_info < 10, min 0.316; keeper had 4).
+  (db_links.py labels type 9 "9" = 3019 links -- rtabmap's gravity links, one per node; its
+  TYPES table is off by one for 7-9: 7 pose-prior, 8 landmark, 9 gravity.)
+- KEEPER CANDIDATE: /home/ubuntu/rtabmap-final-20261211-1034.db (integrity ok, cmp-identical).
+  PNG rtabmap-20261211-study{.pgm,.yaml,.png,_4x.png}: 389x156, SAME extent as 12-09; 1866 cells
+  differ (rtabmap-20261211-diff_4x.png) -- mostly 1-cell edge shifts along walls/ray ends from the
+  re-optimization; lower-left room interior outline (desk?) now solid. No ghost walls seen.
+  Windows copies: C:\Users\jhphe\claude-probe\maps\.
+- WiFi at 10:36 (53 min on the hub, incl. both runs): 0 tx report errors, 0 BEACON-LOSS.
