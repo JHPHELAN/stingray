@@ -1,0 +1,48 @@
+# NOTES 2026-12-12 — Gazebo world of the house from the RTAB-Map keeper
+
+Machine: AI session on HankRearden (Claude, local stingray-repo window), reaching the Pi and
+LinuxBox over ssh. Incremental crash-guard note.
+
+## SESSION ROUTINES — do these EVERY session (carry this block forward)
+### OPEN — "Read, Recall, Pull"
+1. READ: .github/copilot-instructions.md AND context.txt (both canonical in THIS repo root).
+   On the Pi: PULL FIRST, then read. Pi path of this repo: /home/ubuntu/stingray.
+2. RECALL: read the NEWEST notes/NOTES-YYYY-MM-DD-*.md BY DATE, state back where we left off,
+   wait for the user to confirm. Skills are Pi-local (/home/ubuntu/.copilot/skills).
+3. PULL: git pull --ff-only on the repo(s) you'll touch (stingray main; articubot_one exploration).
+### DURING — commit the day's note INCREMENTALLY as findings land (local commits as crash guards).
+### CLOSE — "Recap, Remember, Push"
+1. RECAP. 2. REMEMBER: finish this note AND update context.txt (stable facts only).
+3. PUSH (notes/context -> JHPHELAN/stingray main; robot code -> JHPHELAN/articubot_one exploration).
+
+## Startup state
+- stingray main up to date at 47dbcaa. Waiting for the MT7921AU WiFi dongle (arrives today).
+- No ROS processes on the Pi (indicators launch from 12-11 no longer running).
+- AI permissions (trial): stingray-repo/.claude/settings.local.json pre-allows ssh to LinuxBox and
+  the Pi + git add/commit (git-ignored via .git/info/exclude). AI announces any state change first.
+
+## Goal: Gazebo world of (part of) the house from the lidar map
+- Existing sim path (inherited from Turtle/Seggy): stingray_sim.launch.py -> stingray.launch.py
+  use_sim_time:=true -> stingray.drive.launch.py -> launch/drive_sim.launch.py (gz sim -s headless,
+  spawn via ros_gz_sim create, gz_ros_bridge.yaml, diff_cont, EKF, Rviz + joystick). Stormy's URDF
+  already has gpu_lidar (gz_scan), IMU, gz_ros2_control. World = launch arg robot_world
+  (default test_robot_world; gz_args = world + ".sdf", so a FULL PATH without .sdf works).
+  Spawn args initial_x/y/z/yaw (default yaw 0.333 rad -- use 0.0 for the dock).
+- Gazebo Harmonic (Jazzy vendor packages) + ros_gz on LinuxBox AND the Pi. LinuxBox = Haswell iGPU.
+- Old assets/worlds/phelan.sdf (2026-02-11) was a box/cone test world, pruned 10-18 -- not the house.
+  LinuxBox install/ still has a dangling phelan.sdf symlink (harmless).
+- LinuxBox articubot_one is 4 commits behind origin/exploration (no sim files differ); has an
+  uncommitted config/main.rviz edit (left alone).
+
+## Converter: map_to_gz_world.py (new)
+- Windows: C:\Users\jhphe\claude-probe\map_to_gz_world.py; LinuxBox: ~/claude-probe/gazebo/.
+  python3 map_to_gz_world.py MAP.yaml OUT.sdf [--height 1.0] [--min-blob 1] [--world-name ...]
+  Occupied cells (map_server threshold) -> greedy run/rectangle merge -> boxes in ONE static model
+  "house_walls"; world frame = map frame (+x East, dock (0,0) facing +x). Same physics/plugins as
+  test_robot_world (Sensors ogre2, Imu, ...), shadows off for the iGPU.
+- Keeper export rtabmap-20261211-study (389x156 @ 0.05 m, origin -3.74319 -2.61737; pixels only
+  0/205/254): 3589 occupied cells, 122 blobs (55 single-cell speckle, kept) -> 716 boxes, 1.0 m
+  tall, 355 KB. 0 occupied cells within 0.30 m of the dock.
+- Validated: gz sdf -k "Valid."; boxes rasterized back = 3589 cells, 0 mismatched vs the map;
+  headless gz sim (GZ_PARTITION isolated) loaded world stingray_house, 2500 iterations, exit 0.
+- Sim runs on its own ROS_DOMAIN_ID (11) so it can't mix with Stormy's topics on domain 0.
