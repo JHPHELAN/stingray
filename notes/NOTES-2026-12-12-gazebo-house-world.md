@@ -353,3 +353,28 @@ LinuxBox over ssh. Incremental crash-guard note.
   OBJ/MTL (collision stays the plain mesh; drop the SDF <material> override on that visual);
   unseen upper wall = colour extended up from the highest observed pixel. Inputs from
   rtabmap-export --images_id + --poses_camera (+ calibration).
+- User: "topdown.png is, indeed, a mess. I like painting the wall with the best photo
+  available. Give it a go."
+- Inputs (Pi, from keeper_copy.db, 3 s): rtabmap-export --images_id --poses_camera --output cam
+  -> ~/claude-probe/textured/cam/{cam_rgb/<id>.jpg, cam_calib/<id>.yaml, cam_camera_poses.txt}
+  for the 695 graph nodes. Intrinsics identical in all 695: 640x400, fx 489.77 fy 489.15
+  cx 321.27 cy 203.19, no distortion (rectified); local_transform base->optical (0.123, 0, 0.03).
+  Camera z in the map frame = 0.03: map z=0 is base_link (axle, 0.0615 above the floor) ->
+  add 0.0615 for Gazebo (lens 9.15 cm up). Copied to LinuxBox ~/claude-probe/gazebo/paint/.
+- map_to_gz_world.py --paint-cams DIR [--texel M] (with --walls smooth): visual-only
+  OUT_walls_photo.obj/.mtl + _atlas.png (wall tops plain 'wall_top'), SDF visual without a
+  <material> override, collision = plain mesh. Calib yaml is ROS camera_info style (read the
+  data list; FileStorage .mat() fails). Frame eligible per texel: room side, <= 3.5 m, view
+  <= 75 deg off-normal, inside the image, Z > 0.15, 2D sight line clear of wall cells (ignoring
+  the last 8 cm). render_check.py = ray-cast the painted walls from a keeper camera pose beside
+  the real photo (alignment proof).
+- v1 (1 cm, per-texel best frame, fill = smear the top colour up): 28 s, 29% texels seen ->
+  dark barcode streaks. v2 fill: fade to plain wall colour over 5 cm above the highest seen
+  texel; bridge <= 5 column gaps. render_check.png (frames 1280, 1779, 2055): GEOMETRY ALIGNS
+  (French door + baseboard, hallway door + picture frames, storage bins) but per-texel mosaic.
+- v3: one frame per wall COLUMN (score = median dist/cos over the column / sqrt(coverage)),
+  keep the previous column's frame unless another is > 25% better or covers > 25% more;
+  uncovered texels from their best other frame; texel 5 mm. 58 s, 884 MB peak, 647/695 frames
+  used, 1.31 M / 4.53 M texels photographed (29%), atlas 4096x1428. render_check2.png: coherent
+  panels, detail (door stop, box labels); remaining: exposure/white-balance seams between
+  panels, 1 m walls (black above in long views).
