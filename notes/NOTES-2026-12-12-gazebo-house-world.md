@@ -146,3 +146,25 @@ LinuxBox over ssh. Incremental crash-guard note.
 - Upgrade advice given: mini PC with Ryzen 7 8845HS/7840HS (Radeon 780M), 32 GB, 1 TB (Beelink
   SER8, Minisforum UM890 Pro, GMKtec K8; ~$450-700, check prices); laptop alt Framework 13 AMD;
   NVIDIA RTX 4060+ only if Isaac Sim / ML later.
+
+## Pushed (user request ~09:55)
+- stingray main 47dbcaa..f5f69a9 (today's notes).
+- articubot_one exploration aa8ae36..e1e03b9 = "stingray sim IMU: zero the simulated gyro bias"
+  (BNOxxx_imu.xacro only), committed on LinuxBox and rebased (--autostash) onto the 4 newer
+  origin commits. LinuxBox config/main.rviz stays UNCOMMITTED (it changed again during the Rviz
+  trimming -- Rviz may have saved the trimmed displays into it; user to review). Pi checkout is
+  1 commit behind (pull at next session start).
+
+## Path carving + speck cleanup (09:56)
+- map_to_gz_world.py new options: --carve-poses (rtabmap-export --poses file; poses time-sorted
+  and interpolated at 5 cm / 5 deg between neighbours < 1 m and < 5 s apart; delete occupied
+  cells inside Stormy's Nav2 footprint at any pose), --preview PNG, and --min-blob now applied
+  AFTER carving.
+- Keeper path (keeper_poses.txt, 695 poses -> 1958 interpolated): carved 23 cells in 13 spots
+  (incl. the 0.21 m pinch at (2.58, 0.48)); --min-blob 2 dropped 55 single-cell specks; kept
+  3511 of 3589 -> 649 boxes (was 716). Dock still clear.
+- LinuxBox ~/claude-probe/gazebo/stingray_house.sdf = CLEANED world (default of the no-Nav2
+  launch); stingray_house_raw.sdf = the original for undo. Preview house_clean_preview_4x.png
+  (Windows C:\Users\jhphe\claude-probe\maps\).
+- East half was seen only from afar: patchy walls, long ray streaks to x ~ +15 m -> sim robot
+  could drive out through gaps there. West half (Study, hallway, foyer, nook) well closed.
