@@ -192,3 +192,17 @@ LinuxBox over ssh. Incremental crash-guard note.
   (0 mismatch). Launch with localizer_type:=map_server_tf map:=<that yaml> -> nav2 map_server +
   static IDENTITY map->odom (launch/tf_map_odom.launch.py) instead of slam_toolbox; whole house
   in Rviz at once (gyro drift fixed, so no SLAM correction needed).
+- First relaunch lacked the args (slam_toolbox again) -> scratch launch DEFAULTS changed:
+  localizer_type map_server_tf, map ~/claude-probe/gazebo/stingray_house_map.yaml (slam_toolbox
+  still available via localizer_type:=slam_toolbox). User: full house map shows in Rviz.
+- Gazebo GUI layout (Image /gz_camera + Visualize Lidar on /gz_scan, hit rays only) saved via
+  menu -> "Save client configuration as" to ~/claude-probe/gazebo/house_gui.config; reopen with
+  `gz sim -g --gui-config ~/claude-probe/gazebo/house_gui.config` (GZ_SIM_RESOURCE_PATH set).
+- User picked 3 transient clusters = the DESK CHAIR (Publish Point): #1 (-2.11, -0.838) 3 cells,
+  #2 (-2.01, -0.586) 3 cells, #3 (-2.37, -0.45) 7 cells (3 + 4 touching diagonally). Two touch
+  path-carved cells (robot drove where the chair had been). Erased; main wall blob (2976 cells)
+  0.22-0.30 m away untouched. World now 640 boxes, Valid. Build command:
+    python3 map_to_gz_world.py rtabmap-20261211-study.yaml stingray_house.sdf
+      --carve-poses keeper_poses.txt --min-blob 2 --erase=-2.14,0.49 --erase=-2.11,-0.838
+      --erase=-2.01,-0.586 --erase=-2.37,-0.45 --preview house_clean_preview_4x.png
+      --out-map stingray_house_map
