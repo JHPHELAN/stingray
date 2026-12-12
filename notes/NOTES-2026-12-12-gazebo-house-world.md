@@ -132,3 +132,17 @@ LinuxBox over ssh. Incremental crash-guard note.
 - AI process lessons: (1) recordings needing user action: start before handover, ~10 min cap,
   stop on "done" (90 s window missed the user); (2) twice killed own ssh shell with pgrep -f
   patterns that matched the command line -- kill by PID only.
+
+## LinuxBox desktop switched Wayland -> Xorg (~09:38) -- sim ~50% faster
+- Login screen gear -> "Ubuntu on Xorg". The first Xorg login FAILED (could not log in); user
+  rebooted LinuxBox (now kernel 7.0.0-38), then got in. Session now Type=x11. If login trouble
+  recurs: same gear -> "Ubuntu" (Wayland).
+- LinuxBox also has an NVIDIA GeForce GT 750M (GK107M, Optimus) with NO driver bound (only
+  nouveau/nvidiafb listed, neither loaded); the legacy 470 driver doesn't support kernel 7.0 ->
+  not usable. All rendering is on the Haswell iGPU.
+- RTF log rtf4_094554.log (no-Nav2 launch, Rviz VISIBLE, full Rviz config): mean 0.47 over 43
+  samples (0.07..0.87), parked 1 min + fwd 3 s + left 3 s. Wayland was ~0.31 parked / ~0.25
+  driving. User: "more responsive than before".
+- Upgrade advice given: mini PC with Ryzen 7 8845HS/7840HS (Radeon 780M), 32 GB, 1 TB (Beelink
+  SER8, Minisforum UM890 Pro, GMKtec K8; ~$450-700, check prices); laptop alt Framework 13 AMD;
+  NVIDIA RTX 4060+ only if Isaac Sim / ML later.
