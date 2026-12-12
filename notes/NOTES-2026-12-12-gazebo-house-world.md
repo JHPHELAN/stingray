@@ -83,3 +83,23 @@ LinuxBox over ssh. Incremental crash-guard note.
   elsewhere in the Study; 0.21 m at (2.58, 0.48) = spurious cell 1 cm from the real path (moved
   door leaf?) -> would block the sim robot. Costmap inflation makes the 0.41 m gap look closed.
 - Proposed: "path carving" in the converter = delete wall cells inside any real pose's footprint.
+
+## Joystick lag = sim running at 1/6 speed (CPU starvation), not the controller
+- Lag-test bag LinuxBox ~/claude-probe/gazebo/lagtest_083534 (114 s, user drove fwd/turn):
+  RTF during the drive 0.17 (sim 19.9 s in 114 s wall). Command chain clean: /cmd_vel_joy ->
+  /diff_cont/cmd_vel 406/406, median 52 ms; odom stamps fresh (3 ms behind sim clock).
+  /diff_cont/odom only 4.8 Hz wall, /odometry/local 3.5 Hz. Fwd 0.10: 20% after 2.27 s wall
+  (~0.39 s sim), stopped 3.64 s after release (~0.62 s sim) = exactly the diff_cont limits in SIM
+  time (controllers.yaml: accel 0.4, decel -0.2 m/s^2, jerk 1.2; angular jerk 0.5 rad/s^3 ~7x
+  more sluggish than the real RoboClaw, accel 1000 counts/s^2 ~ 0.12 m/s^2 per wheel).
+- LinuxBox = i7-4500U, 2 cores / 4 threads, Haswell iGPU.
+- Sim sensors (xacro sim_mode:=true): IMU 250 Hz; stereo_camera multicamera 1200x800 @30 (NOT
+  bridged); oakd rgb 200x200 @15 + depth 200x200 @15; gpu_lidar 360 @10.
+- Headless gz-only benchmark (~/claude-probe/gazebo/bench_gz.py; Windows C:\Users\jhphe\claude-probe):
+  house+Stormy 1.00 RTF / 54% CPU; no stereo 1.00 / 54%; test_robot_world+Stormy 1.00 / 52%;
+  house alone 1.00 / 51%. With the bridge's topics subscribed (forces rendering): 0.99 / 88%,
+  no stereo 0.98 / 91%. => house world and stereo camera cost NOTHING; gz needs ~1 core; the
+  rest of the stack (Nav2 73%, Rviz 43%, NoMachine ~50%, slam, EKF, bridge) starves it.
+- stingray.launch.py has NO switch to skip Nav2 (loc at 18 s, nav at 35 s). Scratch launch
+  without Nav2: ~/claude-probe/gazebo/stingray_house_drive.launch.py (rsp + stingray.drive +
+  stingray.localizers slam_toolbox @18 s; defaults house world, dock pose, use_sim_time true).
