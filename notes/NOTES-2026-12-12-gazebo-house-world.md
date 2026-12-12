@@ -335,3 +335,21 @@ LinuxBox over ssh. Incremental crash-guard note.
   real-robot drive limits, AMCL in the house sim" (robot_core.xacro, controllers.yaml,
   stingray_house_sim.launch.py). dock alias stays LinuxBox-only (~/.bash_aliases).
 - User next: "How about we put some color on those walls with the pix?" -> step 3.
+
+## Step 3: pictures on the walls
+- RTAB-Map textured mesh (Pi, on a COPY ~/claude-probe/textured/keeper_copy.db): rtabmap-export
+  --mesh --texture --texture_size 4096 --max_range 3 --decimation 4 --voxel 0.02
+  --max_polygons 150000 -> 3:24, exit 0, 2.4 GB peak; cloud 1.32 M points; 96,609 polygons but
+  only ~12.5k textured, cleanup leaves 8,165 textured faces (obj 4.3 MB + 4096 jpg 5.4 MB).
+  Copied to LinuxBox ~/claude-probe/gazebo/textured/. Top-down render textured_topdown.png:
+  sparse patches, west half only (x <= 5.9); z -1.00..1.44 (5% below -0.6 m) -> OAK-D depth
+  geometry poor / misaligned. NOT usable as a Gazebo overlay.
+- Keeper db: 3048 Data rows, all with 640x400 RGB + depth + calibration (444-byte blob). Sample
+  node 301 (sample_rgb_301.jpg): sharp -- study French door, baseboard, wall paint, floor tile.
+  Camera ~9 cm up, level -> sees the lower ~0.6 m of walls at 1 m.
+- Proposed instead: paint OUR smooth wall mesh from the photos (no depth needed): per wall
+  sample point pick the best keeper frame (close, facing, inside the image, not occluded by
+  another wall via the 2D grid), sample its pixel; texture atlas + UVs in a separate visual
+  OBJ/MTL (collision stays the plain mesh; drop the SDF <material> override on that visual);
+  unseen upper wall = colour extended up from the highest observed pixel. Inputs from
+  rtabmap-export --images_id + --poses_camera (+ calibration).
