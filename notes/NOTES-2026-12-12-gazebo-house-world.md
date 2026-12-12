@@ -103,3 +103,9 @@ LinuxBox over ssh. Incremental crash-guard note.
 - stingray.launch.py has NO switch to skip Nav2 (loc at 18 s, nav at 35 s). Scratch launch
   without Nav2: ~/claude-probe/gazebo/stingray_house_drive.launch.py (rsp + stingray.drive +
   stingray.localizers slam_toolbox @18 s; defaults house world, dock pose, use_sim_time true).
+- SIM GYRO BIAS ZEROED (user request, ~09:00) in LinuxBox articubot_one
+  robots/stingray/description/BNOxxx_imu.xacro, <angular_velocity> x/y/z only (lines 43-44,
+  54-55, 65-66): bias_mean 0.00075 -> 0, bias_stddev 0.005 -> 0. White noise 0.009 and
+  dynamic_bias 0.00002 kept; accel untouched. Gazebo-only block (real BNO085 uses bno08x_driver).
+  install/ is symlinked -> no rebuild. UNCOMMITTED in articubot_one (LinuxBox also has the user's
+  uncommitted config/main.rviz edit). User closed NoMachine; relaunching at LinuxBox directly.
