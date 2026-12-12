@@ -269,3 +269,21 @@ LinuxBox over ssh. Incremental crash-guard note.
   566 gap cells; 13 cells left as 5 boxes; 3278 triangles; cap area 9.4978 = outline area.
   Valid; no errors. scan_compare.py (one /gz_scan at the dock, boxes vs smooth): 359/360 finite
   in both, median |diff| 1.3 cm, 90% 3.7 cm, 2 beams > 10 cm. Boxes mode still byte-identical.
+- User drove the smooth world: "New smooth house MUCH better." Collision works (left wheel hit
+  the desk edge -> twisted left).
+- PUSHED articubot_one exploration 45a6397..7c40c4d "stingray house sim: smooth walls"
+  (build script now --walls smooth; adds assets/worlds/stingray_house_walls.obj). Repo rebuild
+  byte-identical to the tested scratch mesh; installed world (relative mesh uri) verified with
+  scan_compare (1.0 cm median, 0 beams > 10 cm).
+
+## After the desk bump (user report) -- open items
+- Lidar trace shifted ~15 cm west vs the map after the bump = wheel slip into odometry; with
+  map_server_tf (static map->odom) nothing corrects it. AMCL (amcl_params.yaml has
+  set_initial_pose: true) would re-localize against the house map.
+- "Very slow to back up, slow to turn": sim-only diff_cont limits in robots/stingray/config/
+  controllers.yaml: linear min_velocity -0.01 m/s (!), min_acceleration -0.2, angular
+  max_velocity 0.5, max_jerk 0.5 rad/s^3. Real RoboClaw: +-0.5 m/s, 0.7 rad/s. Nav2 smoother
+  allows -0.2 m/s reverse, 1.5 rad/s.
+- Pi ~/.bash_aliases line 7: alias dock='ros2 action send_goal /navigate_to_pose
+  nav2_msgs/action/NavigateToPose "{pose: {header: {frame_id: map}, pose: {position: {x: 0.0,
+  y: 0.0, z: 0.0}, orientation: {w: 1.0}}}}"'. LinuxBox has no dock alias.
