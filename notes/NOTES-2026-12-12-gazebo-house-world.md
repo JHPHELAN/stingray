@@ -109,3 +109,26 @@ LinuxBox over ssh. Incremental crash-guard note.
   dynamic_bias 0.00002 kept; accel untouched. Gazebo-only block (real BNO085 uses bno08x_driver).
   install/ is symlinked -> no rebuild. UNCOMMITTED in articubot_one (LinuxBox also has the user's
   uncommitted config/main.rviz edit). User closed NoMachine; relaunching at LinuxBox directly.
+
+## No-Nav2 launch at LinuxBox console (08:57) -- heading square, joystick dead -> fixed
+- Stormy square to the walls at the dock (gyro-bias fix works). Rviz opened with the view rotated;
+  user zeroed the View yaw by hand (Fixed Frame = map).
+- Joystick dead + "diff_cont: Velocity command timed out. Braking." Cause: a SECOND joystick
+  pipeline -- user's separate `ros2 launch articubot_one joystick.launch.py` (pts/0, 08:56, domain
+  0) and the sim's own (domain 11) both opened the gamepad (ShanWan wireless pad = "Microsoft X-Box
+  360 pad", js0); the sim's joy_node got ALL ZEROS (1525 msgs, no button/axis ever changed) ->
+  teleop published nothing. User Ctrl-C'd the separate joystick launch -> Stormy drives.
+  RULE: the sim launch starts its own joystick; do NOT also run joystick.launch.py.
+- Side facts: robot_state_publisher and teleop/joy run on WALL time (rsp.launch.py never sets
+  use_sim_time; upstream teleop-launch.py ignores it) -- pre-existing, harmless for driving.
+- joytest2_091107 bag (156 s): RTF 0.24 the whole time (also while parked). Fwd 0.10: moving
+  after ~1.4 s, stopped ~2.7 s after release; turn 0.20: ~2.4 s / ~4.8 s (wall).
+- CPU snapshot 09:15 (95% busy): gz 135%, gnome-shell 94%, rviz2 75%, Xwayland 10%, bridge 13%,
+  EKF 11%, slam 6%.
+- RTF logger A/B (rtf_091518.log, rtf2_091905.log): Rviz on screen ~0.31 -> Rviz MINIMIZED ~0.68
+  (peaks 1.00). Trimmed Rviz (10 fps, Image/TF/costmaps/plan/RTAB-Map off, RobotModel collision
+  box) -> no clear gain (~0.40 parked, ~0.25 driving). => cost is the VISIBLE window composited
+  by gnome-shell (Wayland + Xwayland), not Rviz content. LinuxBox (i7-4500U 2C/4T) is the limit.
+- AI process lessons: (1) recordings needing user action: start before handover, ~10 min cap,
+  stop on "done" (90 s window missed the user); (2) twice killed own ssh shell with pgrep -f
+  patterns that matched the command line -- kill by PID only.
