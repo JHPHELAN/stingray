@@ -234,3 +234,19 @@ LinuxBox over ssh. Incremental crash-guard note.
   gui:=false -> TimerAction 10 s `gz sim -g --gui-config ...` with GZ_SIM_RESOURCE_PATH).
 - Build script output byte-identical to the tested scratch world/map. colcon build
   --symlink-install --packages-select articubot_one OK (2.4 s); --show-args OK.
+- User test 1 (`stingray_house_sim.launch.py gui:=true`): Rviz, Gazebo, joystick OK; gui:=true
+  OK (lidar panel still needs /gz_scan picked). nav:=true: planned around the desk, started,
+  then "CRITICAL FAILURE: SERVER planner_server IS DOWN after not receiving a heartbeat for 4000
+  ms" -> Nav2 shut down; container then aborted (exit -6). Cause = overload (sim + gz GUI + Nav2
+  on LinuxBox) -> missed 4 s bond heartbeat. Gazebo opened looking SE; user wants north-up.
+- Fixes (user approved): launch wraps Nav2 in GroupAction(scoped) + SetParameter(bond_timeout
+  30.0) -- sim only, real nav2_params.yaml untouched; gz_house_gui.config camera_pose
+  "4.15 3.5 2.0 0 0.3 -2.4" -> "4.5 -3.8 13.0 0 1.2 1.5708" (13 m up, 69 deg down, facing N).
+- User test 2 (nav:=true gui:=true): "Perfect. Navigated to spot around the desk." Verified
+  /lifecycle_manager_navigation bond_timeout 30.0, /lifecycle_manager_map_server 4.0 (scoped).
+  User: watching in Gazebo "I glanced down expecting to see Stormy coming around the desk by
+  my feet!"
+- PUSHED articubot_one exploration e1e03b9..5c0b3bd "stingray: Gazebo world of the real house
+  from the RTAB-Map keeper map" (11 files, +9570). Commit MESSAGE TRUNCATED after 2 lines (an
+  apostrophe broke the ssh quoting); content correct. main.rviz + .bak files not committed.
+  Pi checkout now 2 commits behind (pull + colcon build there at next session start).
