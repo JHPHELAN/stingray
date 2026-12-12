@@ -183,3 +183,12 @@ LinuxBox over ssh. Incremental crash-guard note.
     python3 map_to_gz_world.py rtabmap-20261211-study.yaml stingray_house.sdf
       --carve-poses keeper_poses.txt --min-blob 2 --erase=-2.14,0.49 --preview house_clean_preview_4x.png
   -> removed 1 blob / 3 cells; 647 boxes; Valid. Zoom erase_zoom.png (Windows maps\).
+
+## Whole cleaned map in Rviz without driving (map_server_tf)
+- User: 1 m grid too coarse; Rviz (slam_toolbox) only shows what the sim lidar has seen, so they
+  had to drive to a spot to Publish Point it. 2D Goal Pose does nothing without Nav2.
+- Fix: map_to_gz_world.py --out-map BASE writes the CLEANED grid (BASE.pgm/.yaml, same origin;
+  removed cells -> free). stingray_house_map.{pgm,yaml}: 3508 wall cells = the world's 3508
+  (0 mismatch). Launch with localizer_type:=map_server_tf map:=<that yaml> -> nav2 map_server +
+  static IDENTITY map->odom (launch/tf_map_odom.launch.py) instead of slam_toolbox; whole house
+  in Rviz at once (gyro drift fixed, so no SLAM correction needed).
