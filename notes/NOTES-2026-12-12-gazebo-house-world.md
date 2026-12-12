@@ -61,3 +61,25 @@ LinuxBox over ssh. Incremental crash-guard note.
   map->odom after travel, so a parked robot shows the drift.
 - Performance: gz real_time_factor 0.35, LinuxBox load avg 18 on 4 cores (gz headless gpu_lidar on
   the Haswell iGPU + Nav2 + slam_toolbox + Rviz). Sim runs ~1/3 speed.
+
+## Launch 2 (08:16) -- joystick dead: diff_cont spawner timed out
+- "[diff_cont]: Can't accept new commands. subscriber is inactive" = diff_cont loaded but never
+  ACTIVATED. launch.log: spawner diff_cont died exit 1 after 17 s (joint_broad spawner took 22 s)
+  -- controller manager too slow under the overloaded startup. The launch then ended by Ctrl-C
+  (log: "user interrupted with ctrl-c"), not a crash. KeepoutFilter "Filter mask was not
+  received" = Nav2 keepout mask not published in sim (harmless).
+- Launch 3 (08:20): both spawners finished in ~9-10 s, diff_cont active -> intermittent startup
+  race, not a config fault. If it recurs: ros2 run controller_manager spawner diff_cont (domain 11).
+  RTF 0.58, load 13.8; top CPU gz 89%, nav2 container 73%, rviz 43%, NoMachine ~50%.
+- User: responds VERY slowly to joy (joystick scales 0.1 m/s / 0.2 rad/s x RTF 0.58), and Stormy
+  "looks large for the Study, wouldn't fit between desk and bookshelves".
+- Robot is TO SCALE: URDF chassis 0.266 x 0.228, Stingray.stl bbox 266.5 x 228.6 x 87 mm (scale
+  0.001 OK), Nav2 footprint 0.40 x 0.29 m.
+- Real path vs map (keeper optimized poses via rtabmap-export --poses, 695 poses; footprint
+  polygon test): 32 poses (5%) have map wall cells INSIDE the real footprint (max 4 cells; one
+  wall cell 3.3 cm from base_link) = transient objects/door leaf, not systematically fat walls.
+  Median clearance 0.38 m. Narrowest real-path corridors (left+right ray to first wall cell):
+  0.41 m at (-1.82, 0.14) heading N (likely desk<->bookshelf; 6 cm spare per side), 0.50-0.59 m
+  elsewhere in the Study; 0.21 m at (2.58, 0.48) = spurious cell 1 cm from the real path (moved
+  door leaf?) -> would block the sim robot. Costmap inflation makes the 0.41 m gap look closed.
+- Proposed: "path carving" in the converter = delete wall cells inside any real pose's footprint.
