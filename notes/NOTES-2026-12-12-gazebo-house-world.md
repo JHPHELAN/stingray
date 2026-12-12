@@ -250,3 +250,6 @@ LinuxBox over ssh. Incremental crash-guard note.
   from the RTAB-Map keeper map" (11 files, +9570). Commit MESSAGE TRUNCATED after 2 lines (an
   apostrophe broke the ssh quoting); content correct. main.rviz + .bak files not committed.
   Pi checkout now 2 commits behind (pull + colcon build there at next session start).
+- MESSAGE FIXED (user chose option 2): amended message only (file tree b9c5637 unchanged) and
+  force-pushed with lease: exploration 5c0b3bd -> 45a6397. Nobody had pulled 5c0b3bd (Pi still
+  at aa8ae36). Current exploration head = 45a6397.
