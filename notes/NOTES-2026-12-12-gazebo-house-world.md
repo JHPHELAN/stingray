@@ -206,3 +206,14 @@ LinuxBox over ssh. Incremental crash-guard note.
       --carve-poses keeper_poses.txt --min-blob 2 --erase=-2.14,0.49 --erase=-2.11,-0.838
       --erase=-2.01,-0.586 --erase=-2.37,-0.45 --preview house_clean_preview_4x.png
       --out-map stingray_house_map
+- User confirmed the erase spots ("you've got them pegged"). (Red in the preview = carved =
+  REMOVED, not added.)
+- Console messages explained (all pre-existing, harmless): "Failed to load system plugin
+  libgazebo_ros_multicamera.so" = oakd.xacro stereo_camera names a Gazebo CLASSIC plugin (never
+  renders in Harmonic); Utils.cc:132 "frame_id ... not defined in SDF" = extra <frame_id>/
+  <gz_frame_id> tags in the lidar/IMU sensor blocks; "Velocity command timed out. Braking." =
+  normal ~1 s after releasing the stick (only one joy_node running this time).
+- "gz sim -g --gui-config house_gui.config" loaded the file but panels looked empty: the saved
+  ImageDisplay topic was "camera" (ROS name; gz topic is /gz_camera) and VisualizeLidar saved
+  NO topic and state docked_collapsed. Edited the file (backup house_gui.config.bak): topic
+  /gz_camera; VisualizeLidar <topic>/gz_scan</topic> (may be ignored by the plugin) + docked.
