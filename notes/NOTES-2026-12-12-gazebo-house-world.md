@@ -253,3 +253,19 @@ LinuxBox over ssh. Incremental crash-guard note.
 - MESSAGE FIXED (user chose option 2): amended message only (file tree b9c5637 unchanged) and
   force-pushed with lease: exploration 5c0b3bd -> 45a6397. Nobody had pulled 5c0b3bd (Pi still
   at aa8ae36). Current exploration head = 45a6397.
+
+## Step 2: smoother walls (scratch, LinuxBox ~/claude-probe/gazebo)
+- LinuxBox Python has only cv2 (no shapely/trimesh/earcut). Approach: 3x3 closing (never
+  re-growing carved/erased cells), trace outlines at 4x on cell edges (cv2 RETR_CCOMP),
+  Douglas-Peucker eps 0.035 m, validity check (no self/hole crossings; retry eps/2, eps/4;
+  else region stays boxes).
+- Attempt 1 = SDF <polyline> (Gazebo extrudes): FAILED for the big wall network ("Failed to
+  create polyline for collision [p29]" + "Unable to find the polyline mesh"); lidar saw 82/360
+  beams. Isolated: p29 outer alone (340 vertices, valid/simple) fails; its holes alone OK ->
+  gz-common's triangulation can't handle large intricate outlines.
+- Attempt 2 = own mesh: map_to_gz_world.py --walls smooth writes OUT_walls.obj (sides with
+  outward normals + top caps by even-odd horizontal-slab trapezoids) referenced by relative uri
+  from the SDF (collision + visual). Result: 30 regions, 576 vertices, 6 holes; closing added
+  566 gap cells; 13 cells left as 5 boxes; 3278 triangles; cap area 9.4978 = outline area.
+  Valid; no errors. scan_compare.py (one /gz_scan at the dock, boxes vs smooth): 359/360 finite
+  in both, median |diff| 1.3 cm, 90% 3.7 cm, 2 beams > 10 cm. Boxes mode still byte-identical.
