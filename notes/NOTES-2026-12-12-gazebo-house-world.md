@@ -322,3 +322,16 @@ LinuxBox over ssh. Incremental crash-guard note.
   self-stop at 14:57:35. User went to lunch before the test -> restart recorders on return.
   Pending test: relaunch (nav:=true gui:=true), 360 turns L/R, short drive with turns, `dock`.
   Then commit the 4 fixes (controllers.yaml, AMCL default, caster mu 0; alias is LinuxBox-only).
+
+## Caster test after lunch (15:40-15:53, recorders stamp 154024) -- PASS
+- User: 360 L, 360 R; Nav2 around desk OK; Nav2 under desk aborted (desk = solid in 2D map);
+  Nav2 to the near side of the desk OK; dock: lidar trace dragged a little east then snapped
+  back, "aborted (although at dock?!)"; second dock "succeeded (was already there)".
+- Ground truth: turn in place 716 deg with base_link moving 0.00 m (was 13 cm); wheel-odom
+  distance -2..+1% (was +4..+19%); wheel-odom TURNS now UNDER-count 3-9% (EKF heading uses the
+  IMU, AMCL heading within 2.6 deg -- left as is). AMCL median 4.4 cm, max 15 cm (was 29 cm);
+  EKF max 0.30 m (was 0.63). Final truth (-0.006, 0.119, -0.9 deg) = 12 cm N of the dock.
+- PUSHED articubot_one exploration 7c40c4d..3e8592e "stingray sim: frictionless caster,
+  real-robot drive limits, AMCL in the house sim" (robot_core.xacro, controllers.yaml,
+  stingray_house_sim.launch.py). dock alias stays LinuxBox-only (~/.bash_aliases).
+- User next: "How about we put some color on those walls with the pix?" -> step 3.
