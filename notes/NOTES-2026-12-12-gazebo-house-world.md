@@ -306,3 +306,19 @@ LinuxBox over ssh. Incremental crash-guard note.
 - CAUSE: robot_core.xacro caster_wheel_joint is FIXED (sphere r 0.028) with NO <gazebo> friction
   -> default mu ~1 -> caster drags, wheels slip in turns. Proposed: <gazebo
   reference="caster_wheel_link"><mu1>0.001</mu1><mu2>0.001</mu2></gazebo> (sim-only).
+- APPLIED (uncommitted, LinuxBox): robot_core.xacro new commented <gazebo reference=
+  "caster_wheel_link"> mu1 0.0 / mu2 0.0 (user: "the caster friction was supposed to be zero").
+  Verified: xacro OK; gz sdf -p shows the fixed-joint-lumped collision
+  base_link_fixed_joint_lump__caster_wheel_link_collision with <mu>0</mu><mu2>0</mu2>.
+  (My first history note "Stormy copied from Turtle" was only b8a5e3e's commit message -- the
+  repo folder was created from Turtle files 2026-01-02; the ROBOT predates Turtle -- user.)
+- Caster friction history (git): Josh Newans' original articubot_one (adb0820, 2022-03-02)
+  description/robot_core.xacro had <gazebo reference="caster_wheel"> mu1/mu2 0.001. Sergei's
+  July 2024 work in description/ (1623f60..0e58652) kept casters at mu 0. When robot-specific
+  descriptions moved to robots/<robot>/description, Stingray's never got a caster friction
+  block, and today NO robot in the repo has <mu1>. User: it "was supposed to go back to the
+  original articubot_one. But maybe it never happened" -- confirmed it never reached Stingray.
+- Caster test recorders started 14:32:35 (stamp 143231: bag PID 25447, truth PID 25448); they
+  self-stop at 14:57:35. User went to lunch before the test -> restart recorders on return.
+  Pending test: relaunch (nav:=true gui:=true), 360 turns L/R, short drive with turns, `dock`.
+  Then commit the 4 fixes (controllers.yaml, AMCL default, caster mu 0; alias is LinuxBox-only).
