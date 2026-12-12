@@ -312,6 +312,38 @@ Session rituals:
       robot sends nothing new (12-11 "map vanished" scare; the keeper had loaded fine).
       ~/.rviz2/default.rviz = Transient Local (OK); articubot_one config/map.rviz = Volatile.
       Quick fix in Rviz: Map -> Topic -> Durability Policy -> Transient Local (or nudge the robot).
+    Gazebo HOUSE SIM (2026-12-12; Gazebo Harmonic, runs here):
+      export ROS_DOMAIN_ID=11   (own domain -- never mixes with Stormy on domain 0)
+      ros2 launch articubot_one stingray_house_sim.launch.py [gui:=true] [nav:=true]
+        [localizer_type:=amcl|map_server_tf|slam_toolbox] [robot_world:=<name or full path w/o .sdf>]
+      World assets/worlds/stingray_house.sdf + stingray_house_walls.obj = smooth walls (1 m)
+      from the 12-11 keeper 2D map; cleaned map assets/maps/stingray_house_map.yaml (default
+      localizer AMCL, starts at the dock 0,0,0). Rebuild: scripts/build_stingray_house_world.sh
+      (scripts/map_to_gz_world.py: path carving, specks, --erase X,Y spots, --walls smooth,
+      --paint-cams = walls painted from keeper photos). gui:=true opens gz sim -g with
+      config/gz_house_gui.config (north-up; the VisualizeLidar panel never saves its topic).
+      nav:=true adds Nav2 with a sim-only bond_timeout 30 s (4 s default trips on this CPU).
+      The launch starts its OWN joystick: do NOT also run joystick.launch.py (two joy_nodes ->
+      the sim's reads all zeros). `dock` alias in ~/.bash_aliases (same as the Pi; needs
+      ROS_DOMAIN_ID=11 and nav:=true; discovery takes a few s).
+      Sim-only robot model facts: Gazebo gyro bias 0 (BNOxxx_imu.xacro), caster mu1/mu2 0
+      (robot_core.xacro; without it the fixed caster dragged and wheel odom over-counted
+      4-20%), diff_cont limits in robots/stingray/config/controllers.yaml (sim only: reverse
+      -0.5 m/s, 0.7 rad/s). Harmless console noise: libgazebo_ros_multicamera.so not found,
+      Utils.cc:132 frame_id warnings, "Velocity command timed out. Braking."
+      Speed: real-time factor ~0.47 with Rviz visible (Xorg), lower while driving; Gazebo
+      alone keeps up (1.0) -- the desktop/Rviz + Nav2 starve the 2-core CPU.
+      Sim analysis scripts (LinuxBox ~/claude-probe/gazebo, Windows C:\Users\jhphe\claude-probe):
+      verify_rec.sh STAMP (bag + Gazebo ground truth `gz model -m stingray -p` every 2 s; stop
+      by PID), scan_compare.py (one /gz_scan in two worlds), bench_gz.py (headless RTF),
+      render_check.py (painted walls vs real keeper photo from the same pose).
+    Desktop session: "Ubuntu on Xorg" since 2026-12-12 (Wayland/gnome-shell compositing cost
+      ~half the sim speed). First Xorg login failed -> reboot fixed it; to go back: login gear
+      -> "Ubuntu". ~/.gz/sim/8/gui.config = the house layout (factory default in
+      /opt/ros/jazzy/opt/gz_sim_vendor/share/gz/gz-sim8/gui/gui.config).
+    Hardware: i7-4500U (2 cores / 4 threads), Haswell iGPU; the NVIDIA GT 750M has no usable
+      driver (legacy 470 doesn't support kernel 7.0). Upgrade advice (12-12): mini PC with
+      Ryzen 7 8845HS/7840HS (Radeon 780M), 32 GB.
     IP 192.168.68.99, user ubuntu. From Stormy: ssh linuxbox
       (key-based, passwordless; NOPASSWD sudo enabled 2026-10-05, /etc/sudoers.d/90-ubuntu-nopasswd).
     ROS2 apt channel switched stable ros2 -> ros2-testing on 2026-10-05 to match Stormy

@@ -378,3 +378,31 @@ LinuxBox over ssh. Incremental crash-guard note.
   used, 1.31 M / 4.53 M texels photographed (29%), atlas 4096x1428. render_check2.png: coherent
   panels, detail (door stop, box labels); remaining: exposure/white-balance seams between
   panels, 1 m walls (black above in long views).
+- User in Gazebo at Stormy's level: "the house DOES look like mine in a strange Cubist art kind
+  of way. But it's much better than gray MineCraft blocks!" Showing it to HBRC friends.
+  Painted world is SCRATCH only (LinuxBox ~/claude-probe/gazebo/stingray_house_photo*), launch
+  with robot_world:=/home/ubuntu/claude-probe/gazebo/stingray_house_photo. Not in articubot_one.
+- Open ideas: taller walls (real ~2.4 m), exposure/white-balance normalisation between panels.
+
+## Shareable repo decided
+- User: name "rtab-map_to_gazebo" (Python package rtabmap_to_gazebo), INCLUDE the partial-house
+  demo data (floor plan + photo atlas; "nothing particularly secret"). Plan: standalone repo
+  (numpy/scipy/OpenCV/Pillow/PyYAML, no ROS build), footprint / camera-z offset / world template
+  as options, README with before/after pictures + limits, synthetic test map, Apache-2.0,
+  "James Phelan" <jhphelan@hal-pc.org>. Build locally first; public GitHub repo only on the
+  user's explicit OK. (Prior art: ROS 1 map2gazebo = plain extrusion.)
+
+## RECAP (crash-proof point, ~16:40)
+- House sim: ros2 launch articubot_one stingray_house_sim.launch.py [gui:=true] [nav:=true]
+  (export ROS_DOMAIN_ID=11 first; it starts its own joystick). World = smooth mesh walls from
+  the 12-11 keeper map, path-carved, specks + 4 hand-picked transient clusters (desk chair)
+  erased; AMCL against the cleaned map; Nav2 bond_timeout 30 s in the sim only.
+- Sim realism fixes pushed to articubot_one exploration: gyro bias 0 (e1e03b9), house world +
+  converter + launch (45a6397), smooth walls (7c40c4d), frictionless caster + RoboClaw-like
+  diff_cont limits + AMCL default (3e8592e). Verified against Gazebo ground truth.
+- LinuxBox: Xorg session (sim ~0.47 RTF with Rviz visible vs ~0.3 on Wayland); still CPU-bound
+  (i7-4500U 2C/4T); GT 750M unusable (no driver for kernel 7.0). Upgrade advice: Ryzen 7
+  8845HS/7840HS mini PC, 32 GB.
+- Pi checkout of articubot_one is behind (aa8ae36): pull + colcon build at next session start.
+- Wall painting from keeper photos works (scratch); becomes the core of rtab-map_to_gazebo.
+- WiFi dongle (MT7921AU) still pending arrival; keeper unchanged (rtabmap-final-20261211-1034.db).
