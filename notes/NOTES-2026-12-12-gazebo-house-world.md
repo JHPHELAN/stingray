@@ -168,3 +168,18 @@ LinuxBox over ssh. Incremental crash-guard note.
   (Windows C:\Users\jhphe\claude-probe\maps\).
 - East half was seen only from afar: patchy walls, long ray streaks to x ~ +15 m -> sim robot
   could drive out through gaps there. West half (Study, hallway, foyer, nook) well closed.
+
+## First look in Gazebo 3D (gz sim -g) + hand-picked erase (~10:15)
+- 3D view: second terminal, `export GZ_SIM_RESOURCE_PATH=$HOME/robot_ws/install/articubot_one/share;
+  gz sim -g` attaches the GUI to the running headless server (mesh found via that path).
+  User: "Nice! looks a bit ragged as if built from MineCraft, but still great." Joystick "slow
+  but acceptable, better with turbo".
+- User spotted a bogus 3-point cluster near (-2.14, 0.49) in both Gazebo and Rviz = isolated
+  3-cell blob (boxes c371 (-2.193, 0.458) 2 cells + c365 (-2.218, 0.508)), in open floor just
+  west of the real path.
+- map_to_gz_world.py new --erase=X,Y[,R] (repeatable): deletes SMALL blobs (<= 20 cells; bigger
+  ones are skipped and reported) with a cell within R (0.15 m) of the point; magenta in preview.
+  Current build command (LinuxBox ~/claude-probe/gazebo):
+    python3 map_to_gz_world.py rtabmap-20261211-study.yaml stingray_house.sdf
+      --carve-poses keeper_poses.txt --min-blob 2 --erase=-2.14,0.49 --preview house_clean_preview_4x.png
+  -> removed 1 blob / 3 cells; 647 boxes; Valid. Zoom erase_zoom.png (Windows maps\).
