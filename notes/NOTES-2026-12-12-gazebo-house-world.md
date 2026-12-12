@@ -46,3 +46,18 @@ LinuxBox over ssh. Incremental crash-guard note.
 - Validated: gz sdf -k "Valid."; boxes rasterized back = 3589 cells, 0 mismatched vs the map;
   headless gz sim (GZ_PARTITION isolated) loaded world stingray_house, 2500 iterations, exit 0.
 - Sim runs on its own ROS_DOMAIN_ID (11) so it can't mix with Stormy's topics on domain 0.
+
+## First sim launch (07:56, LinuxBox) -- WORKS
+- export ROS_DOMAIN_ID=11; ros2 launch articubot_one stingray_sim.launch.py
+  robot_world:=/home/ubuntu/claude-probe/gazebo/stingray_house initial_yaw:=0.0
+  (full-path robot_world works with NO repo change). Localizer in sim = slam_toolbox + Nav2.
+- User: Stormy appears, lidar congruent with the Study, map orthogonal, but Stormy drawn
+  "slightly CW from due east".
+- Cause = simulated GYRO BIAS, not the world/spawn: gz model pose yaw 0.000 (true), but EKF
+  odom->base_link yaw -5.94 -> -6.19 -> -6.31 deg and still creeping while parked; sim /imu/data
+  angular_velocity z = -0.00425 rad/s at rest. BNOxxx_imu.xacro (sim block) has gyro bias_mean
+  0.00075 + bias_stddev 0.005 rad/s (random bias drawn per run); EKF fuses only IMU vyaw (yaw
+  absolute off on purpose) + wheel vyaw 0 -> integrates the bias. slam_toolbox only corrects
+  map->odom after travel, so a parked robot shows the drift.
+- Performance: gz real_time_factor 0.35, LinuxBox load avg 18 on 4 cores (gz headless gpu_lidar on
+  the Haswell iGPU + Nav2 + slam_toolbox + Rviz). Sim runs ~1/3 speed.
