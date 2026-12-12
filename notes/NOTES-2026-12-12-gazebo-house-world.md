@@ -406,3 +406,20 @@ LinuxBox over ssh. Incremental crash-guard note.
 - Pi checkout of articubot_one is behind (aa8ae36): pull + colcon build at next session start.
 - Wall painting from keeper photos works (scratch); becomes the core of rtab-map_to_gazebo.
 - WiFi dongle (MT7921AU) still pending arrival; keeper unchanged (rtabmap-final-20261211-1034.db).
+
+## rtab-map_to_gazebo repo (built after the recap)
+- Local repo HankRearden C:\Users\jhphe\OneDrive\Documents\My Downloads\Robotics\rtab-map_to_gazebo
+  (git main, first commit b42ab09, 725 files ~26 MB incl. 695 demo frames). NOT on GitHub yet.
+- Layout: rtabmap_to_gazebo/converter.py (command rtabmap-to-gazebo; python3 -m
+  rtabmap_to_gazebo), tools/export_from_rtabmap.sh (map + path + camera frames from a db COPY),
+  tools/render_check.py, tools/scan_compare.py, examples/stingray_house/{input,output,build.sh,
+  README.md}, tests/test_synthetic.py, docs/ images, README.md, Apache-2.0 LICENSE (copied from
+  frontier_exploration_jp), pyproject.toml, .gitattributes (eol=lf; png/jpg/pgm binary).
+- Generalized vs map_to_gz_world.py: --footprint / --robot-radius (was Stormy's hard-coded
+  footprint), --cam-z-offset (default 0; Stormy 0.0615), --paint-max-dist/--paint-max-angle,
+  --world-template (<!-- HOUSE_WALLS --> marker), world name from the output file, texel 5 mm.
+- Tested on LinuxBox (~/rtab-map_to_gazebo-test): synthetic test OK; example build reproduces
+  the verified results byte for byte (collision mesh, cleaned map, photo atlas + obj; world
+  differs from articubot_one's only by the painted visual); gz sdf -k Valid; scan_compare
+  articubot world vs example world 1.0 cm median, 0 beams > 10 cm. Build took 6 min because
+  the user's painted sim + gz GUI were running (scratch run alone: 58 s).
