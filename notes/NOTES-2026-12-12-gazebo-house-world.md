@@ -217,3 +217,20 @@ LinuxBox over ssh. Incremental crash-guard note.
   ImageDisplay topic was "camera" (ROS name; gz topic is /gz_camera) and VisualizeLidar saved
   NO topic and state docked_collapsed. Edited the file (backup house_gui.config.bak): topic
   /gz_camera; VisualizeLidar <topic>/gz_scan</topic> (may be ignored by the plugin) + docked.
+- Result: camera panel opens itself (topic box looks empty but image shows); VisualizeLidar
+  does NOT persist its settings -- /gz_scan must be re-picked each time. A re-save crashed the
+  GUI ("Only one GzSceneManager is supported at a time"); files intact. Side effect: the
+  DEFAULT ~/.gz/sim/8/gui.config (35 KB, Mar 7) was overwritten with the house layout (plain
+  "Save client configuration") -- user keeps it; factory default at
+  /opt/ros/jazzy/opt/gz_sim_vendor/share/gz/gz-sim8/gui/gui.config if ever needed.
+
+## Making it permanent in articubot_one (user's order: 1 permanent, 2 smoother walls, 3 pictures)
+- New files on LinuxBox (exploration): scripts/map_to_gz_world.py (dev tool, not installed,
+  like fetch_small_house_world.py); scripts/build_stingray_house_world.sh (rebuild with today's
+  carve/speck/erase options); assets/maps/stingray_house_src/ (rtabmap-20261211-study.pgm/yaml,
+  keeper_20261211-1034_poses.txt, preview PNG); assets/worlds/stingray_house.sdf;
+  assets/maps/stingray_house_map.pgm/.yaml; config/gz_house_gui.config;
+  robots/stingray/launch/stingray_house_sim.launch.py (map_server_tf default, nav:=false,
+  gui:=false -> TimerAction 10 s `gz sim -g --gui-config ...` with GZ_SIM_RESOURCE_PATH).
+- Build script output byte-identical to the tested scratch world/map. colcon build
+  --symlink-install --packages-select articubot_one OK (2.4 s); --show-args OK.
