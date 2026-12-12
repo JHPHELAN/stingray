@@ -287,3 +287,22 @@ LinuxBox over ssh. Incremental crash-guard note.
 - Pi ~/.bash_aliases line 7: alias dock='ros2 action send_goal /navigate_to_pose
   nav2_msgs/action/NavigateToPose "{pose: {header: {frame_id: map}, pose: {position: {x: 0.0,
   y: 0.0, z: 0.0}, orientation: {w: 1.0}}}}"'. LinuxBox has no dock alias.
+
+## Three sim fixes applied (user: "Trust, yet verify. Test.") -- NOT committed yet
+- controllers.yaml (sim-only for Stormy; real uses stingray.drive + RoboClaw): linear
+  min_velocity -0.01 -> -0.5, min_acceleration -0.2 -> -0.4, angular max_velocity 0.5 -> 0.7,
+  angular max_jerk 0.5 removed. stingray_house_sim.launch.py localizer_type default -> amcl
+  (amcl_params initial pose = dock 0,0,0; brings its own map_server). LinuxBox ~/.bash_aliases
+  += Pi dock alias (backup ~/.bash_aliases.bak).
+- Test 14:07-14:27 (bag verify_140744 + gz ground-truth log verify_140744_truth.log, every 2 s):
+  user: turned + backed OK, turbo normal, Rviz Nav2 goal OK. `dock` first hung "Waiting for an
+  action server" = typo (DOS_DOMAIN_ID) -> domain 0. Then dock drove off with the lidar trace
+  "dragging" SE, overshot the dock into the wall at (0.59, -0.16); repeat dock aborted with
+  code 208 (pressed against the wall). User drove back by hand; scan lines up again.
+- Ground truth vs estimates: AMCL 2-7 cm during manual driving; recovered to 4 cm at the end.
+  Dock run 14:20:35-14:21:21: EKF error 0.13 -> 0.63 m, AMCL 0.08 -> 0.29 m over ~1 m.
+  Raw wheel odom OVER-counts all session: straight +4%, turning segments +7..+20% (heading) and
+  +12..+19% (distance); turn in place: wheels 0.22 m vs truth 0.13 m, 96 vs 90 deg.
+- CAUSE: robot_core.xacro caster_wheel_joint is FIXED (sphere r 0.028) with NO <gazebo> friction
+  -> default mu ~1 -> caster drags, wheels slip in turns. Proposed: <gazebo
+  reference="caster_wheel_link"><mu1>0.001</mu1><mu2>0.001</mu2></gazebo> (sim-only).
