@@ -442,3 +442,38 @@ LinuxBox over ssh. Incremental crash-guard note.
   Publish" -> PUBLISHED https://github.com/JHPHELAN/rtab-map_to_gazebo (public, Apache-2.0
   detected, main = 5d53bd9, b42ab09). Fresh clone on LinuxBox: 695 photos present, synthetic
   test OK, example world Valid, all scripts LF (git ls-files --eol i/lf w/lf).
+
+## CLOSE-OUT (Recap, Remember, Push) ~18:45
+- Pi brought up to date (user: "Don't put off until tomorrow what you can delegate today"):
+  ~/robot_ws/src/articubot_one fast-forward aa8ae36 -> 3e8592e (4 commits: e1e03b9, 45a6397,
+  7c40c4d, 3e8592e; clean tree, nothing running), colcon build --symlink-install
+  --packages-select articubot_one 2.5 s, house world linked, stingray_house_sim.launch.py
+  default amcl. Today's articubot_one changes are SIM-ONLY (Gazebo blocks, controllers.yaml,
+  new sim files) -- the real robot stack is unaffected. Pi /home/ubuntu/stingray at f95a867.
+- User decisions: WALL HEIGHT stays 1 m ("almost too tall for Stormy but about right for
+  bigger robots"); panel brightness/white-balance evening-out DEFERRED (only if complaints).
+- WiFi: MT7921AU dongle arrives MONDAY 2026-12-14 (not today). Until then the RTL8812BU still
+  wedges ~3x per 4 h; wifi-watchdog recovers it.
+
+### RECAP of the day
+1. Gazebo world of the house from the 12-11 keeper: converter (path carving, specks,
+   hand-picked erase, smooth traced mesh walls), cleaned map + AMCL, north-up Gazebo GUI layout.
+2. Sim realism fixed and verified against Gazebo ground truth: gyro bias 0, frictionless caster
+   (was dragging -> wheel odom +4..20%), RoboClaw-like diff_cont limits, Nav2 bond_timeout 30 s
+   in the sim; joystick gotcha (two joystick launches -> all-zero /joy).
+3. LinuxBox: Xorg instead of Wayland (sim ~0.47 vs ~0.3 RTF with Rviz visible); CPU-bound,
+   upgrade advice recorded in context.txt.
+4. Walls painted from the keeper's own photos (one frame per wall column, 5 mm texels),
+   alignment proven with render_check (photo vs render from the same pose).
+5. Published https://github.com/JHPHELAN/rtab-map_to_gazebo (public, Apache-2.0): plain-language
+   README with Stormy's real paths, demo = the partial house; README walked verbatim on the Pi
+   + LinuxBox. Shared with HBRC friends.
+6. Lessons: user-timed recordings must start before handover and stop on "done"; never
+   pgrep -f with a pattern that matches the command line (killed my own ssh twice); SDF
+   <polyline> can't triangulate big outlines -- write your own mesh; verify a pushed commit
+   message (an apostrophe in ssh quoting truncated one -> fixed by amend + force-with-lease).
+
+### NEXT SESSION
+- Monday: install the MT7921AU dongle (move wlxUSB naming + wifi-watchdog to it).
+- Optional: frontier explorer / Nav2 tests in the house sim (nav:=true); a "common problems"
+  section in rtab-map_to_gazebo if HBRC feedback comes in.

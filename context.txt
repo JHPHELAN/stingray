@@ -326,7 +326,8 @@ Session rituals:
       export ROS_DOMAIN_ID=11   (own domain -- never mixes with Stormy on domain 0)
       ros2 launch articubot_one stingray_house_sim.launch.py [gui:=true] [nav:=true]
         [localizer_type:=amcl|map_server_tf|slam_toolbox] [robot_world:=<name or full path w/o .sdf>]
-      World assets/worlds/stingray_house.sdf + stingray_house_walls.obj = smooth walls (1 m)
+      World assets/worlds/stingray_house.sdf + stingray_house_walls.obj = smooth walls (1 m;
+      user 12-12: keep 1 m -- "about right for bigger robots")
       from the 12-11 keeper 2D map; cleaned map assets/maps/stingray_house_map.yaml (default
       localizer AMCL, starts at the dock 0,0,0). Rebuild: scripts/build_stingray_house_world.sh
       (scripts/map_to_gz_world.py: path carving, specks, --erase X,Y spots, --walls smooth,
@@ -448,7 +449,7 @@ Network:
       get_throttled + temp) + `ping -D -O -i 0.2 -I wlxUSB 192.168.68.1` + filtered journalctl -f,
       started with setsid nohup into ~/claude-probe/wifimon-<stamp>/ (pids file; kill the process
       groups). Ping -I wlxUSB reports losses after a driver reload even when the link is back.
-      FIX PLANNED: replace with a MediaTek MT7921AU dongle (in-kernel mt7921u, mt76 family; driver +
+      FIX PLANNED: replace with a MediaTek MT7921AU dongle (ordered; arrives Mon 2026-12-14) (in-kernel mt7921u, mt76 family; driver +
       MT7961 firmware already on the Pi, kernel 6.8.0-1062-raspi). Candidates: ALFA AWUS036AXM
       (preferred: Linux track record, no fake driver disk) or EDUP AX3000M (ships a Windows-driver
       "U disk" -> may need usb_modeswitch). "True USB 3.0" does NOT matter on Stormy (everything
