@@ -42,6 +42,16 @@ Git repositories (2 separate GitHub repos, both owned by JHPHELAN):
       Run: ros2 launch frontier_exploration_jp frontier_explorer.launch.py (dry-run by default;
       dry_run:=false to send Nav2 goals). Not yet driven on Stormy with Nav2 (as of 12-08).
     Copyright/maintainer form preferred by the user: "James Phelan" <jhphelan@hal-pc.org>.
+  rtab-map_to_gazebo  (https://github.com/JHPHELAN/rtab-map_to_gazebo, PUBLIC, Apache-2.0, since 2026-12-12)
+    Standalone Python tool (no ROS build): RTAB-Map / any ROS 2D map -> Gazebo world with path
+      carving, speck/erase cleanup, smooth traced wall mesh, walls painted from the RTAB-Map
+      camera frames; tools/export_from_rtabmap.sh, render_check.py, scan_compare.py; example =
+      Stormy's partial house (inputs incl. 695 photos + outputs). README written for
+      non-experts with Stormy's real paths (Pi /home/ubuntu/stormy_export, LinuxBox
+      /home/ubuntu/stormy_world). Key option --base-height = base_link above the floor (0.0615).
+    Local: HankRearden C:\Users\jhphe\OneDrive\Documents\My Downloads\Robotics\rtab-map_to_gazebo
+      (main, origin https). Shared with HBRC friends 12-12. articubot_one keeps its own copy of
+      the converter (scripts/map_to_gz_world.py) for the stingray_house sim.
 Where the AI gets oriented ("memory"):
   0. First: .github/copilot-instructions.md in the stingray repo (the OPEN/CLOSE rituals).
   1. This file: context.txt  (identity, LAN, hardware, rituals) — canonical in the

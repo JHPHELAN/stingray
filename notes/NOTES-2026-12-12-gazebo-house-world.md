@@ -438,3 +438,7 @@ LinuxBox over ssh. Incremental crash-guard note.
   step 5 + step-6 erases reproduce the example byte for byte. Left in place: Pi + LinuxBox
   /home/ubuntu/stormy_export, LinuxBox /home/ubuntu/stormy_world (the README's example paths).
 - NOT published yet: waiting for the user's OK to create public JHPHELAN/rtab-map_to_gazebo.
+- User: "README.md is very clear. Good job. Will have to see if it's Idiot Proof in the wild.
+  Publish" -> PUBLISHED https://github.com/JHPHELAN/rtab-map_to_gazebo (public, Apache-2.0
+  detected, main = 5d53bd9, b42ab09). Fresh clone on LinuxBox: 695 photos present, synthetic
+  test OK, example world Valid, all scripts LF (git ls-files --eol i/lf w/lf).
