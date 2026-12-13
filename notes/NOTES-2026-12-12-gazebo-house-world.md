@@ -423,3 +423,18 @@ LinuxBox over ssh. Incremental crash-guard note.
   differs from articubot_one's only by the painted visual); gz sdf -k Valid; scan_compare
   articubot world vs example world 1.0 cm median, 0 beams > 10 cm. Build took 6 min because
   the user's painted sim + gz GUI were running (scratch run alone: 58 s).
+- User review: README "reads too much like an Ubuntu help file" -> rewrote for a non-expert:
+  the whole trip with Stormy's real files + FULL PATHS (Pi /home/ubuntu/rtabmap-final-20261211-
+  1034.db -> export /home/ubuntu/stormy_export -> LinuxBox /home/ubuntu/stormy_export ->
+  /home/ubuntu/stormy_world/stormy_house.sdf), what each file looks like inside, glossary,
+  plain settings table. Hero image = user's screenshot docs/gazebo_study.png (Stormy in the
+  study, desk/bookshelf alley, foyer). User asked: "--cam-z-offset = map frame height?
+  shouldn't it be lens height above base_link?" -> neither name was right: RTAB-Map knows the
+  lens is 0.03 above base_link; what it lacks is base_link above the FLOOR (0.0615 = wheel
+  radius). Renamed --base-height. Local commit 5d53bd9.
+- README verified VERBATIM on the machines: tools/export_from_rtabmap.sh on the Pi 6 s (temp
+  copy deleted); LinuxBox -> Pi scp fails without a password (no key that way) -> README also
+  shows pushing from the robot (`scp -r /home/ubuntu/stormy_export linuxbox:/home/ubuntu/`);
+  step 5 + step-6 erases reproduce the example byte for byte. Left in place: Pi + LinuxBox
+  /home/ubuntu/stormy_export, LinuxBox /home/ubuntu/stormy_world (the README's example paths).
+- NOT published yet: waiting for the user's OK to create public JHPHELAN/rtab-map_to_gazebo.
