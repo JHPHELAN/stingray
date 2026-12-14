@@ -74,3 +74,10 @@ Incremental crash-guard note.
   MAC): Stormy eth0 likely .60 + wlan0 fallback .69; AUDACITY eth0 likely .73 + wlan0 .96.
 - Dongle back 17:10: 0bda:b812 enumerated, watchdog "wlxUSB healthy again; lowering fallback
   wlan0" 17:10:58; wlxUSB .66 (metric 100) + eth0 .73 (600); wlan0 down again. Normal state.
+- What moves where (decided ~17:20): Stormy's board has an Active Cooler -> it STAYS on that board
+  (coolers are fitted with thermal pads + push pins; don't strip one) and goes to AUDACITY with
+  it. The NEW Active Cooler goes on the bad-pin board before it goes into Stormy. Stormy's NVMe
+  (X1001 + EN600 + 52Pi stack) moves WITH Stormy onto the bad-pin board = Stormy's whole
+  software/maps/config. AUDACITY's new X1001 + EN600 goes under the good board; AUDACITY's OS +
+  OSR code are on the SD card today -> copy SD -> NVMe later (the good board's EEPROM is already
+  NVMe-first 0xf416).
