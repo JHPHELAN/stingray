@@ -51,3 +51,11 @@ Incremental crash-guard note.
 5. User: swap Deco reservations (or update ssh config).
 6. Test Stormy: NVMe boot, .66, RoboClaw preflight on /dev/ttyAMA4.
 - Not on the same day as the MT7921AU dongle install.
+
+## New DuPont pin assignment (user made new connectors, ~14:00)
+- Verified from the Pi 5 base device tree (bcm2712-rpi-5-b.dtb, node rp1_uart4_12_13):
+  pin_txd = gpio12 (bias-disable), pin_rxd = gpio13 (bias-pull-up).
+- Stormy RoboClaw wiring, old -> new:
+    GND  pin 6  -> pin 34 (GND)
+    TXD  pin 8  (GPIO 14) -> pin 32 (GPIO 12, "PWM0") = Pi TX -> RoboClaw S1
+    RXD  pin 10 (GPIO 15) -> pin 33 (GPIO 13, "PWM1") = Pi RX <- RoboClaw S2
