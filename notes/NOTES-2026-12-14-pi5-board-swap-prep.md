@@ -1,0 +1,53 @@
+# NOTES 2026-12-14 — Stormy: Pi 5 board swap with AUDACITY (prep)
+
+Machine: AI session (Claude) on HankRearden, stingray-repo window, ssh to the Pi. Most of the day
+was AUDACITY work -- full detail in JHPHELAN/audacity notes/NOTES-2026-12-14-stage3-port.md.
+Incremental crash-guard note.
+
+## SESSION ROUTINES — do these EVERY session (carry this block forward)
+### OPEN — "Read, Recall, Pull"
+1. READ: .github/copilot-instructions.md AND context.txt (both canonical in THIS repo root).
+   On the Pi: PULL FIRST, then read. Pi path of this repo: /home/ubuntu/stingray.
+2. RECALL: read the NEWEST notes/NOTES-YYYY-MM-DD-*.md BY DATE, state back where we left off,
+   wait for the user to confirm. Skills are Pi-local (/home/ubuntu/.copilot/skills).
+3. PULL: git pull --ff-only on the repo(s) you'll touch (stingray main; articubot_one exploration).
+### DURING — commit the day's note INCREMENTALLY as findings land (local commits as crash guards).
+### CLOSE — "Recap, Remember, Push"
+1. RECAP. 2. REMEMBER: finish this note AND update context.txt (stable facts only).
+3. PUSH (notes/context -> JHPHELAN/stingray main; robot code -> JHPHELAN/articubot_one exploration).
+
+## Startup state (07:45)
+- stingray main 381506d, Pi stingray 381506d, Pi articubot_one exploration 3e8592e (= GitHub).
+- MT7921AU dongle has NOT arrived yet. Pi up 1 min at 07:45, no ROS running.
+
+## Why a board swap
+- The spare Pi 5 (serial ...3edb, now on the AUDACITY bench) has BAD header pins 8 + 10
+  (GPIO 14 TXD / 15 RXD) -- user, from prior testing. AUDACITY's OSR control board reaches the
+  RoboClaws ONLY through pins 8/10 of a 40-pin ribbon; Stormy's RoboClaw is on 2 DuPont jumpers.
+- PLAN (user): swap the bare Pi 5 boards. Stormy keeps its NVMe + 52Pi + X1001, gets the bad-pin
+  board, and its RoboClaw moves to uart4-pi5 = GPIO 12/13 = pins 32 (TX) / 33 (RX) ->
+  /dev/ttyAMA4. AUDACITY gets Stormy's good board (serial 8998fe4546fdecc1).
+- Board-bound settings found: EEPROM (boot order), eth0 netplan MAC match, Deco reservations by
+  MAC (Stormy .66 = the USB dongle, moves with Stormy; wlan0 fallback .96 = board MAC).
+- Stormy's Pi 5 UART setting is the [pi5] section of /boot/firmware/config.txt (lines 60-63:
+  dtoverlay=uart0-pi5, dtoverlay=uart1-pi5 (unused; pins 27/28 free), enable_uart=1) -> on the
+  NVMe, travels with Stormy.
+
+## Step 1 DONE: bench board EEPROM = Stormy's (BOOT_ORDER 0xf416, PCIE_PROBE=1, PSU 5000)
+## Step 2 DONE (11:18-11:22): Stormy eth0 no longer MAC-pinned
+- /etc/netplan/50-cloud-init.yaml: removed match (name + macaddress 2c:cf:67:96:ac:b2) and
+  set-name; kept DNS 8.8.8.8/8.8.4.4, dhcp4/6, route-metric 600. Backup
+  /etc/netplan/50-cloud-init.yaml.bak.2026-12-14T11-18-58. netplan apply rc=0; eth0 .73 kept.
+- The apply re-associated the WiFi and the RTL8812BU WEDGED during the handshake (11:19:30
+  "failed to get tx report from firmware" -> 4-way handshake timeout -> wpa_supplicant blames the
+  key -> NM "need authentication"). wifi-watchdog reloaded rtw88_8822bu at 11:20:25 -> .66 back by
+  11:22; gateway ping 0% loss. LESSON: `netplan apply` on Stormy can trigger a dongle wedge.
+
+## Remaining swap steps (each with the user's OK)
+3. Stormy: config.txt line 61 uart0-pi5 -> uart4-pi5; device_name "/dev/ttyAMA0" ->
+   "/dev/ttyAMA4" in articubot_one robots/stingray/config/roboclaw.yaml line 11 AND
+   roboclaw_driver config/motor_driver.yaml line 11 (keep identical).
+4. User: shut both down, swap boards, move DuPont wires 8/10 -> 32/33.
+5. User: swap Deco reservations (or update ssh config).
+6. Test Stormy: NVMe boot, .66, RoboClaw preflight on /dev/ttyAMA4.
+- Not on the same day as the MT7921AU dongle install.
