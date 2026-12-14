@@ -63,7 +63,8 @@ Incremental crash-guard note.
 ## Stormy shutdown for the wiring look (~16:30) -- back up 16:32
 - Booted NVMe (/dev/nvme0n1p2); eth0 192.168.68.73 by itself = name-based netplan PASSES a cold
   boot. throttled 0x0.
-- OLD DONGLE ABSENT: no wlxUSB, no 0bda device; Genesys hub port 2 (4-2.2) empty. wifi-watchdog
+- OLD DONGLE ABSENT: no wlxUSB, no 0bda device; Genesys hub port 2 (4-2.2) empty (user had
+  unplugged it while dissecting Stormy; plugged back ~17:10). wifi-watchdog
   16:34 reload -> "still dead" -> raised fallback wlan0 192.168.68.96 (routes metric 200/300);
   it keeps retrying the reload every ~5 min (harmless). .66 unreachable; ssh via .73 or .96.
 - OAK-D shows as 03e7:2485 on bus 4 port 1 at 480M = its normal UNBOOTED id with no ROS running
@@ -71,3 +72,5 @@ Incremental crash-guard note.
 - 17:00 user: Active Cooler, X1001 + EN600 NVMe and the MT7921AU WiFi dongles ARRIVED.
 - After the swap the DHCP addresses will trade places with the boards (leases/reservations by
   MAC): Stormy eth0 likely .60 + wlan0 fallback .69; AUDACITY eth0 likely .73 + wlan0 .96.
+- Dongle back 17:10: 0bda:b812 enumerated, watchdog "wlxUSB healthy again; lowering fallback
+  wlan0" 17:10:58; wlxUSB .66 (metric 100) + eth0 .73 (600); wlan0 down again. Normal state.
