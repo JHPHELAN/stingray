@@ -81,3 +81,19 @@ Incremental crash-guard note.
   software/maps/config. AUDACITY's new X1001 + EN600 goes under the good board; AUDACITY's OS +
   OSR code are on the SD card today -> copy SD -> NVMe later (the good board's EEPROM is already
   NVMe-first 0xf416).
+
+## Step 3 DONE on Stormy (~17:30, user OK) -- takes effect at the next boot
+- Backups: Stormy ~/claude-probe/swap-backup/{config.txt,roboclaw.yaml,motor_driver.yaml}.20261214.
+- /boot/firmware/config.txt line 61: dtoverlay=uart0-pi5 -> dtoverlay=uart4-pi5 ([pi5] block now
+  uart4-pi5, uart1-pi5, enable_uart=1). synced.
+- device_name "/dev/ttyAMA0" -> "/dev/ttyAMA4" (line 11) in articubot_one
+  robots/stingray/config/roboclaw.yaml AND roboclaw_driver config/motor_driver.yaml; cmp identical.
+  Installed roboclaw.yaml is a symlink to src -> no rebuild.
+- Only other ttyAMA0 mentions: roboclaw_driver README + node.cpp built-in default (unused, the
+  yaml sets it) -- left alone.
+- Committed locally on Stormy, NOT pushed: articubot_one exploration ce445c5; roboclaw_driver
+  local/stingray-v2 b682aa6 (same message).
+- UNTIL THE SWAP: Stormy must not drive on the old board (yaml now says ttyAMA4 while ttyAMA0 is
+  still live on pins 8/10 until reboot).
+- context.txt to update at close: preflight `ls -l /dev/ttyAMA0` + serial-getty@ttyAMA0 lines,
+  RoboClaw device, board serials, cooler, pins 34/32/33.
