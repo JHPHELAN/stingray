@@ -105,6 +105,8 @@ Session rituals:
       the first 0.5 s after startup = the RoboClaw settling at power-up; IGNORE (any later ones are real).
       Main battery reading is BUS voltage after the bench-supply Schottky diode (15.00 V PSU ->
       ~14.2 V reported); cal main_battery_offset -1.525 (09-04).
+      2026-12-14: Pi 5 BOARD SWAP IN PROGRESS -- RoboClaw now /dev/ttyAMA4 (uart4-pi5, pins TX 32 /
+      RX 33 / GND 34); see notes/NOTES-2026-12-14-pi5-board-swap-prep.md
       Batteries HOT-SWAP (no Pi reboot). To swap mid-session, stop the stack first, then "kidnap"
       (lift/move) the robot; re-dock before relaunching (a move while rtabmap runs isn't in odom).
     Pololu 50:1 12V 64 CPR encoder = 3200 count/revolution
