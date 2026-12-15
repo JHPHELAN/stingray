@@ -97,3 +97,30 @@ Incremental crash-guard note.
   still live on pins 8/10 until reboot).
 - context.txt to update at close: preflight `ls -l /dev/ttyAMA0` + serial-getty@ttyAMA0 lines,
   RoboClaw device, board serials, cooler, pins 34/32/33.
+
+## Step 4 IN PROGRESS (evening) -- stopped for the day
+- User assembled the "Stormy sandwich": Stormy's X1001 + NVMe, the BAD-PIN Pi 5 (...3edb), the
+  52Pi power board; mounted in Stormy. Tricky: 4x M2.5 x 5 mm male/female standoffs would have
+  held the NVMe board in place while mounting (add to shopping lists).
+- NOT YET: DuPont wires onto GPIO 34/32/33 (+ the other header connectors), rest of the wiring,
+  power-up. Stormy is OFF. AUDACITY is disassembled (good board ...ecc1 out, no SD/NVMe work yet).
+- AI lesson: I started probing the network for Stormy before the user said "done" -> user stopped
+  it. Hardware steps take longer than they sound: wait for "done".
+
+## CLOSE-OUT ~evening
+### RECAP
+1. Pi 5 board swap with AUDACITY decided (bad pins 8/10 on the spare board; Stormy's RoboClaw is
+   on DuPont jumpers -> easy to move). Steps 1-3 done and verified; step 4 (physical) half done.
+2. Board-bound settings handled: bench board EEPROM = Stormy's (0xf416, PCIE_PROBE, PSU 5000);
+   eth0 netplan matched by name (cold boot verified 16:32); [pi5] config.txt block found (travels
+   on the NVMe) and switched to uart4-pi5; both RoboClaw yamls -> /dev/ttyAMA4 (local commits
+   articubot_one ce445c5, roboclaw_driver b682aa6 ON STORMY, NOT PUSHED).
+3. netplan apply on Stormy re-associated WiFi and wedged the RTL8812BU once (watchdog recovered).
+4. Arrived: Active Cooler, X1001 + EN600 (AUDACITY), MT7921AU dongle(s) (Stormy).
+### NEXT SESSION
+- Finish step 4: DuPont GND 34 / TX 32 / RX 33, remaining wiring, power up Stormy on Ethernet.
+- Find Stormy (addresses follow the boards: probably eth0 .60, wlan0 fallback .69; wlxUSB .66 =
+  dongle, unchanged); verify NVMe boot, serial 8f731bd2058f3edb, /dev/ttyAMA4, then RoboClaw
+  preflight with the new device; push articubot_one ce445c5 + roboclaw_driver b682aa6.
+- Deco reservations (step 5); update context.txt (RoboClaw device, preflight lines, board).
+- Later: MT7921AU dongle on Stormy (separate session/step); AUDACITY good board + cooler + NVMe.
