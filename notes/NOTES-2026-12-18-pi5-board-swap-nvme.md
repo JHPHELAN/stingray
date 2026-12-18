@@ -62,3 +62,13 @@ Continues notes/NOTES-2026-12-14-pi5-board-swap-prep.md. Incremental crash-guard
   pwm-3 (cooling_fan) enabled, period 41566 ns, duty 28525 ns, inverse = pwm1 175 (~69%).
   BUT fan1_input = 0 RPM and the user sees it stopped at 71.9 C -> Linux commands it, fan does
   not respond -> fan / plug / header suspected (hardware).
+- User plugged AUDACITY's Active Cooler into Stormy's FAN header: also did NOT run.
+- Full-speed test (15:00, user OK): pwm1 175 -> 255 (debug pwm duty 41565/41566 ns), fan1_input 0
+  RPM for all 10 s; restored 175. Temp 69.2 C.
+- CONCLUSION: the bad-pin board's FAN HEADER is dead too (2 coolers, 0 RPM at full; a 4-wire fan
+  normally runs full with PWM floating, so likely no 5 V on the header). Without a fan Stormy
+  idles ~70 C and would throttle under mapping load.
+- Proposed workaround: power the cooler from the 40-pin header 5 V (pin 2/4) + GND (6/9/14/20;
+  34 is now RoboClaw GND) via a JST-SH adapter/splice = always full speed. Pi 5 fan header
+  pinout believed 1 = +5 V, 3 = GND (verify before splicing). Asked the user whether the old
+  board's fan ever spun (config never enabled it).
