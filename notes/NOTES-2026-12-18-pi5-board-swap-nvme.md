@@ -48,3 +48,17 @@ Continues notes/NOTES-2026-12-14-pi5-board-swap-prep.md. Incremental crash-guard
 - WATCH: temp 72.5-73.6 C idle 8 min after boot (load ~1, no ROS). Kernel shows NO fan device
   (no cooling_fan hwmon, no thermal cooling_device) -> asked the user to check the new Active
   Cooler spins / its cable is in the FAN header. No earlier Stormy temp baseline in the notes.
+
+## Fan (new Active Cooler on the bad-pin board) -- NOT spinning
+- User: cable firmly in the FAN header, fan turns freely by finger, but does not run.
+- CAUSE #1 (software, FIXED): Ubuntu's bcm2712-rpi-5-b.dtb has cooling_fan AND rp1 pwm@9c000
+  status "disabled"; config.txt never enabled them -> no pwm-fan driver at all. Stormy's OLD
+  board almost certainly never ran its fan under Linux either (same config.txt on the NVMe).
+- FIX (user OK ~14:50): /boot/firmware/config.txt new line 64 `dtparam=cooling_fan=on` in the
+  [pi5] block (after enable_uart=1, before [all]). Backup ~/claude-probe/swap-backup/
+  config.txt.20261218. Rebooted.
+- After reboot (14:56): DT fan okay, pwm@9c000 okay; modules pwm_rp1 + pwm_fan loaded; hwmon3
+  pwmfan; cooling_device0 pwm-fan state 3/4; trips 50 / 60 / 67.5 / 75 C (110 C critical);
+  pwm-3 (cooling_fan) enabled, period 41566 ns, duty 28525 ns, inverse = pwm1 175 (~69%).
+  BUT fan1_input = 0 RPM and the user sees it stopped at 71.9 C -> Linux commands it, fan does
+  not respond -> fan / plug / header suspected (hardware).
