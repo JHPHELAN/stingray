@@ -32,3 +32,19 @@ Continues notes/NOTES-2026-12-14-pi5-board-swap-prep.md. Incremental crash-guard
   dmesg: external PCIe connector (brcm-pcie 1000110000.pcie) "link down".
 - CONCLUSION: settings are right; the NVMe is not connected electrically (LED off + link down) ->
   ribbon (FPC) seating / orientation at the Pi or X1001 end.
+
+## FIXED: Stormy boots from the NVMe (~14:35)
+- User fix: used the SPARE ribbon from the new X1001 kit (it ships with 2) AND restacked: 52Pi
+  now on the BOTTOM, X1001/NVMe on TOP. X1001 blue LED now lit.
+- ip a: eth0 192.168.68.60 (follows the board MAC, as predicted), wlxUSB .66 (dongle), wlan0 down
+  (normal: fallback only).
+- Read-only check (ssh .66, no ROS running): serial 8f731bd2058f3edb, root /dev/nvme0n1p2,
+  external PCIe "link up, 5.0 GT/s PCIe x1". config.txt [pi5] = uart4-pi5, uart1-pi5,
+  enable_uart=1. /dev/ttyAMA4 EXISTS (= 1f00040000.serial = uart4). Both RoboClaw yamls line 11
+  "/dev/ttyAMA4". throttled=0x0.
+- /dev/ttyAMA0 STILL exists (1f00030000.serial = uart0 on GPIO 14/15 = the dead pins 8/10), even
+  with uart0-pi5 removed -- apparently enabled by enable_uart=1 / the base DT. Harmless: nothing
+  wired there, serial-getty@ttyAMA0 and @ttyAMA4 both inactive.
+- WATCH: temp 72.5-73.6 C idle 8 min after boot (load ~1, no ROS). Kernel shows NO fan device
+  (no cooling_fan hwmon, no thermal cooling_device) -> asked the user to check the new Active
+  Cooler spins / its cable is in the FAN header. No earlier Stormy temp baseline in the notes.
