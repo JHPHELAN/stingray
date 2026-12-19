@@ -75,3 +75,6 @@ JHPHELAN/audacity notes/NOTES-2026-12-19-pi5-nvme.md. Incremental crash-guard no
   rules for btusb/mt79 today).
 - Proposed test (asked the user): /etc/modprobe.d/blacklist-btusb-alfa.conf "blacklist btusb",
   modprobe -r btusb btmtk, replug the Alfa. Reversible: delete the file.
+- DONE (user OK ~13:45): created /etc/modprobe.d/blacklist-btusb-alfa.conf (comment line +
+  "blacklist btusb"); modprobe -r btusb btmtk OK. Remaining: hci_uart (onboard BT hci0), usbhid
+  + logitech (the hub's wireless mouse = Logitech Unifying 2.4 GHz receiver, NOT Bluetooth).
