@@ -99,3 +99,15 @@ JHPHELAN/audacity notes/NOTES-2026-12-19-pi5-nvme.md. Incremental crash-guard no
   mt7921u (log text + modprobe -r / modprobe). bash -n OK, still 755 root.
 - /etc/modprobe.d/blacklist-btusb-alfa.conf kept (permanent).
 - User next: Deco .66 -> 00-C0-CA-BE-A3-1F, unplug old dongle, reboot.
+
+## Step 3: SWITCHED -- Alfa is wlxUSB .66 (14:10)
+- User: Deco "Stingray .66" reservation re-created on 00-C0-CA-BE-A3-1F; old RTL8812BU dongle
+  unplugged (kept as fallback); rebooted ~14:07.
+- After reboot: wlxUSB = 00:c0:ca:be:a3:1f, driver mt7921u, USB3 bus 5 port 1 at 5000M (blue
+  port); 192.168.68.66; eth0 .69. Link: H0bb1tH0l3, 5240 MHz (ch 48, 80 MHz), -31 dBm,
+  HE-MCS 11 NSS 2 = 1200.9 Mbit/s rx + tx (WiFi 6). btusb not loaded. Watchdog: no entries since
+  boot (healthy). throttled 0x0.
+- iperf3 Stormy wlxUSB <-> LinuxBox (wired) 10 s: upload 657 Mbit/s, download 754 Mbit/s, 0
+  retransmits (old dongle: ~250 Mbit/s ceiling on USB2). Stormy on the bench near the Study Deco.
+- USB now: Alfa in the TOP BLUE port (so the OAK-D and LD19 must share the other blue port /
+  black ports when reassembled -- OAK-D needs a blue USB3 port); hub in a black port.
