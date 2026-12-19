@@ -37,3 +37,18 @@ JHPHELAN/audacity notes/NOTES-2026-12-19-pi5-nvme.md. Incremental crash-guard no
   No udev/modprobe/tmpfiles rules for the old dongle.
 - mt7921u module + MT7961 firmware (WIFI_RAM_CODE_MT7961_1*, patch_mcu) present on 6.8.0-1062.
 - Old dongle: 0bda:b812 on bus 4 (Genesys hub). Free port: black USB2 bus 2 port 2 (direct).
+
+## Step 1: Alfa plugged in alongside the old dongle (~13:14) -- dropped off the bus
+- User: LD19 + OAK-D unplugged (Stormy apart); Alfa in a black port via an EXTENSION cable,
+  its LED on; the hub was unplugged while juggling wires and is now in the OTHER black port
+  (now bus 2 port 2, dongle at 2-2.2). Blue ports empty. (Both fans running.)
+- Checked over Ethernet: ssh -o HostKeyAlias=192.168.68.66 ubuntu@192.168.68.69 (.69's saved
+  key is AUDACITY's SD).
+- Kernel log (boot 11:23): [6636] usb 4-2 0e8d:7961 "MediaTek Wireless_Device" high-speed (480M);
+  btusb hci1 came up with -110 timeouts; [6663] USB DISCONNECT, "mt7921u: probe of 4-2:1.3
+  failed with error -5" (driver finished loading just as the device vanished); [6671-6673]
+  "usb4-port2: attempt power cycle ... unable to enumerate". Not in lsusb since. throttled 0x0.
+  [6725] hub re-enumerated on 2-2 with the old dongle (rtw88 fw 30.20.0); watchdog had raised
+  wlan0 .96 twice during the juggling, lowered it 13:15:36; .66 back on the old dongle.
+- Disconnect happened during the wire juggling -> first suspect a bumped plug / the extension
+  cable, not the adapter.
