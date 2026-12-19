@@ -52,3 +52,13 @@ JHPHELAN/audacity notes/NOTES-2026-12-19-pi5-nvme.md. Incremental crash-guard no
   wlan0 .96 twice during the juggling, lowered it 13:15:36; .66 back on the old dongle.
 - Disconnect happened during the wire juggling -> first suspect a bumped plug / the extension
   cable, not the adapter.
+
+## Step 1b: Alfa direct (L adapter, no extension) in the TOP black port, hub in the BOTTOM -- SAME FAILURE
+- Now: hub = bus 4 port 2 (old dongle 4-2.2 wlxUSB .66, re-associated fine), Alfa = bus 2 port 2.
+- [7591] Alfa enumerates 0e8d:7961 at 480M; Bluetooth hci1 setup with -110 timeouts again;
+  [7617] (26 s later) "mt7921u: probe of 2-2:1.3 failed with error -5" + USB DISCONNECT at the
+  same instant; re-enumeration fails "device not accepting address, error -62" x2 -> "unable to
+  enumerate". throttled 0x0.
+- REPRODUCIBLE and not the extension cable: the chip drops off USB when the WiFi driver probes
+  (firmware load / RF power-up). Suspects: USB power at the WiFi power-up spike (Pi 5 USB budget
+  1.6 A shared), the adapter itself, or mt7921u on kernel 6.8.0-1062-raspi.
