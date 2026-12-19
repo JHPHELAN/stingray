@@ -72,3 +72,26 @@ Continues notes/NOTES-2026-12-14-pi5-board-swap-prep.md. Incremental crash-guard
   34 is now RoboClaw GND) via a JST-SH adapter/splice = always full speed. Pi 5 fan header
   pinout believed 1 = +5 V, 3 = GND (verify before splicing). Asked the user whether the old
   board's fan ever spun (config never enabled it).
+
+## Fan rewired by the user (12-18 evening / 12-19 morning) -- RUNS
+- Cooler lead spliced (DuPont - 20 ga wire - solder + heat shrink - the cooler's hair-fine
+  wires): user reports fan +V on header "pin 1" and GND on header pin 34 (others in use) -> fan
+  runs (always on, no speed control; tach no longer connected).
+- OPEN QUESTION: header pin 1 is 3.3 V, not 5 V (5 V = pins 2/4). If the fan is on pin 1 it
+  runs at reduced speed off the 3V3 rail. And pin 34 was planned as the RoboClaw GND -> the
+  RoboClaw ground needs another GND pin (any GND works; all are common). Asked the user.
+- Standoffs: 480-pc M2/M2.5/M3 standoff assortment (Amazon) arriving 12-19, same price as 10
+  from McMaster. Full Stormy assembly deferred until they arrive.
+
+## CLOSE-OUT (12-19 morning, before switching to AUDACITY)
+### RECAP
+1. Stormy boots from its NVMe on the bad-pin board (...3edb): fix = spare ribbon from the new
+   X1001 kit + restack (52Pi bottom, X1001/NVMe top). eth0 .60, wlxUSB .66.
+2. uart4 works: /dev/ttyAMA4 present; both RoboClaw yamls already say ttyAMA4.
+3. Fan: config.txt [pi5] dtparam=cooling_fan=on added (driver now loads; Stormy's fan was never
+   driven by Linux before). This board's FAN HEADER is dead -> cooler wired to the 40-pin header.
+### NEXT (Stormy)
+- Resolve the fan pin 1 (3.3 V?) / pin 34 GND question; finish DuPont wiring with standoffs.
+- RoboClaw preflight on /dev/ttyAMA4; then push Stormy's articubot_one ce445c5 + roboclaw_driver
+  b682aa6; Deco reservations (step 5); update context.txt (RoboClaw device, preflight lines,
+  board serial, fan header dead + cooling_fan dtparam, pins 32/33 + GND).
