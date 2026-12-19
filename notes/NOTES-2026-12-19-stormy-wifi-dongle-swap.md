@@ -111,3 +111,30 @@ JHPHELAN/audacity notes/NOTES-2026-12-19-pi5-nvme.md. Incremental crash-guard no
   retransmits (old dongle: ~250 Mbit/s ceiling on USB2). Stormy on the bench near the Study Deco.
 - USB now: Alfa in the TOP BLUE port (so the OAK-D and LD19 must share the other blue port /
   black ports when reassembled -- OAK-D needs a blue USB3 port); hub in a black port.
+
+## CLOSE-OUT (~14:30)
+### RECAP
+1. Fan: cooler spliced to header pins 2 (5 V) + 30 (GND), always on (FAN header on this board
+   is dead). Pins 32/33/34 stay reserved for the RoboClaw.
+2. Addresses after the board swap: Stormy eth0 plain DHCP (.69 today); wlxUSB .66; wlan0
+   fallback = STATIC .96 set on Stormy (not a Deco reservation; Deco can only reserve .50-.79).
+   HankRearden ~/.ssh/config `Host Stingray` fallback .97 -> .96.
+3. WiFi dongle swap DONE: Alfa MT7921AU (00:c0:ca:be:a3:1f, mt7921u) is wlxUSB .66 in a blue
+   USB3 port; 1200 Mbit/s link, iperf3 657 up / 754 down Mbit/s (was ~250). Required fix:
+   /etc/modprobe.d/blacklist-btusb-alfa.conf (btusb's Bluetooth timeouts reset the chip and
+   killed the WiFi probe, every port). 10-wlxUSB.link + wifi-watchdog.sh switched to the Alfa;
+   Deco .66 re-created on the Alfa MAC. Old RTL8812BU dongle retired (spare).
+4. context.txt updated: board serial/stack/fan, RoboClaw ttyAMA4 + pins, WiFi adapter + btusb
+   blacklist + watchdog, static .96 fallback, USB layout being redone, preflight ttyAMA4.
+### LESSONS
+- A combo WiFi+BT USB chip can be killed by its BLUETOOTH driver: if a WiFi adapter drops off
+  USB right at the WiFi driver probe, look for btusb -110 timeouts first and try blacklisting
+  btusb before blaming power/cables.
+- The Deco names clients by remembered MAC (a board's MAC kept the label "AUDACITY") and can
+  only reserve .50-.79; an address that never shows in its client list is probably static.
+### NEXT (Stormy)
+- Standoffs (arriving 12-19) -> full reassembly: OAK-D in the other BLUE port, LD19 black/hub.
+- RoboClaw preflight on /dev/ttyAMA4, then push Stormy's local commits articubot_one ce445c5 +
+  roboclaw_driver b682aa6. Full stack soak (OAK-D 5000M, /scan, odom) after reassembly.
+- Watch the Alfa through a real mapping run (the old dongle wedged ~3x per 4 h): count
+  "wifi-watchdog" journal lines afterwards.
