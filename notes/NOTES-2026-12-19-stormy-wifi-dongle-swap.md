@@ -1,0 +1,39 @@
+# NOTES 2026-12-19 — Stormy: ssh fallback fix, WiFi dongle swap to the Alfa (MT7921AU)
+
+Machine: AI session (Claude) on HankRearden, stingray-repo window, ssh to the Pi.
+Continues notes/NOTES-2026-12-18-pi5-board-swap-nvme.md. AUDACITY side of the day:
+JHPHELAN/audacity notes/NOTES-2026-12-19-pi5-nvme.md. Incremental crash-guard note.
+
+## SESSION ROUTINES — do these EVERY session (carry this block forward)
+### OPEN — "Read, Recall, Pull"
+1. READ: .github/copilot-instructions.md AND context.txt (both canonical in THIS repo root).
+   On the Pi: PULL FIRST, then read. Pi path of this repo: /home/ubuntu/stingray.
+2. RECALL: read the NEWEST notes/NOTES-YYYY-MM-DD-*.md BY DATE, state back where we left off,
+   wait for the user to confirm. Skills are Pi-local (/home/ubuntu/.copilot/skills).
+3. PULL: git pull --ff-only on the repo(s) you'll touch (stingray main; articubot_one exploration).
+### DURING — commit the day's note INCREMENTALLY as findings land (local commits as crash guards).
+### CLOSE — "Recap, Remember, Push"
+1. RECAP. 2. REMEMBER: finish this note AND update context.txt (stable facts only).
+3. PUSH (notes/context -> JHPHELAN/stingray main; robot code -> JHPHELAN/articubot_one exploration).
+
+## Addresses after the board swap
+- Stormy eth0 = plain DHCP (192.168.68.69 since the 11:23 reboot; was .60), wlxUSB .66 (Deco
+  reservation on the dongle MAC 90-DE-80-10-12-A6), wlan0 fallback = STATIC 192.168.68.96 set
+  on Stormy (NM netplan-wlan0-H0bb1tH0l3, ipv4 manual) -> no Deco reservation needed; it is
+  outside the Deco's reservable range (.50-.79) and never shows in the Deco client list.
+  Verified by test: dongle + Ethernet unplugged -> ssh to .96 OK.
+- HankRearden C:\Users\jhphe\.ssh\config line 18: `Host Stingray` fallback (used when
+  ping-stingray.ps1 can't ping .66) HostName 192.168.68.97 -> 192.168.68.96 (user OK).
+
+## Dongle swap: RTL8812BU -> Alfa "6E AX3000" (MediaTek MT7921AU, mt7921u) -- planning
+- User has the Alfa in hand; asked to do the swap now while waiting for standoffs. Ethernet is
+  connected (.69) = safety net for WiFi work.
+- Read-only survey of what is tied to the old dongle:
+  1. /etc/systemd/network/10-wlxUSB.link: [Match] MACAddress=90:de:80:10:12:a6 -> Name=wlxUSB.
+  2. /usr/local/bin/wifi-watchdog.sh lines 2, 4, 26, 27, 29: rtw88_8822bu (module reload).
+  3. Deco reservation .66 = old dongle MAC 90-DE-80-10-12-A6.
+  Bound to the NAME wlxUSB only (no change needed): NM profile H0bb1tH0l3 (interface-name
+  wlxUSB, no MAC lock, metric 100); ~/cyclonedds.xml NetworkInterface wlxUSB.
+  No udev/modprobe/tmpfiles rules for the old dongle.
+- mt7921u module + MT7961 firmware (WIFI_RAM_CODE_MT7961_1*, patch_mcu) present on 6.8.0-1062.
+- Old dongle: 0bda:b812 on bus 4 (Genesys hub). Free port: black USB2 bus 2 port 2 (direct).
