@@ -78,3 +78,14 @@ JHPHELAN/audacity notes/NOTES-2026-12-19-pi5-nvme.md. Incremental crash-guard no
 - DONE (user OK ~13:45): created /etc/modprobe.d/blacklist-btusb-alfa.conf (comment line +
   "blacklist btusb"); modprobe -r btusb btmtk OK. Remaining: hci_uart (onboard BT hci0), usbhid
   + logitech (the hub's wireless mouse = Logitech Unifying 2.4 GHz receiver, NOT Bluetooth).
+
+## Step 1d: replug with btusb blocked -> ALFA WORKS (~13:55)
+- [8599] usb 5-1 SuperSpeed 0e8d:7961 (after a burst of "not accepting address 81..87" = the
+  chip still hung from the previous try, cleared by the replug); [8600] mt7921u HW/SW
+  0x8a108a10, WM Firmware Version ____010000 Build 20240219111038; [8601] interface
+  wlx00c0cabea31f (MAC 00:c0:ca:be:a3:1f, Alfa OUI), DOWN/idle as expected (NM profile only
+  binds the name wlxUSB). btusb/btmtk NOT loaded. throttled 0x0.
+- CONFIRMED: with btusb on the Alfa, the Bluetooth half's -110 timeouts reset the whole chip and
+  the WiFi probe fails -5 (kernel 6.8.0-1062-raspi). Keep btusb blacklisted on Stormy.
+- Next (asked the user): link file MAC -> 00:c0:ca:be:a3:1f; watchdog rtw88_8822bu -> mt7921u;
+  Deco .66 reservation -> 00-C0-CA-BE-A3-1F; unplug the old dongle; reboot; verify .66.
