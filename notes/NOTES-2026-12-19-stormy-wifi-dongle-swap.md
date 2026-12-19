@@ -89,3 +89,13 @@ JHPHELAN/audacity notes/NOTES-2026-12-19-pi5-nvme.md. Incremental crash-guard no
   the WiFi probe fails -5 (kernel 6.8.0-1062-raspi). Keep btusb blacklisted on Stormy.
 - Next (asked the user): link file MAC -> 00:c0:ca:be:a3:1f; watchdog rtw88_8822bu -> mt7921u;
   Deco .66 reservation -> 00-C0-CA-BE-A3-1F; unplug the old dongle; reboot; verify .66.
+
+## Step 2: switch-over edits DONE (user OK, 14:01)
+- Backups: Stormy ~/claude-probe/swap-backup/{10-wlxUSB.link,wifi-watchdog.sh}.20261219.
+- /etc/systemd/network/10-wlxUSB.link: line 1 comment -> "Rename the Alfa MT7921AU USB WiFi
+  adapter (since 2026-12-19; was Realtek 88x2bu 90:de:80:10:12:a6) ..."; line 3 MACAddress
+  90:de:80:10:12:a6 -> 00:c0:ca:be:a3:1f.
+- /usr/local/bin/wifi-watchdog.sh: lines 2 + 4 comments; lines 26, 27, 29 rtw88_8822bu ->
+  mt7921u (log text + modprobe -r / modprobe). bash -n OK, still 755 root.
+- /etc/modprobe.d/blacklist-btusb-alfa.conf kept (permanent).
+- User next: Deco .66 -> 00-C0-CA-BE-A3-1F, unplug old dongle, reboot.
