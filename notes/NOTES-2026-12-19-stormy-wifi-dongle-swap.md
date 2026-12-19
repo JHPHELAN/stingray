@@ -62,3 +62,16 @@ JHPHELAN/audacity notes/NOTES-2026-12-19-pi5-nvme.md. Incremental crash-guard no
 - REPRODUCIBLE and not the extension cable: the chip drops off USB when the WiFi driver probes
   (firmware load / RF power-up). Suspects: USB power at the WiFi power-up spike (Pi 5 USB budget
   1.6 A shared), the adapter itself, or mt7921u on kernel 6.8.0-1062-raspi.
+
+## Step 1c: Alfa in the TOP BLUE (USB3) port -- SAME FAILURE at SuperSpeed
+- [7850] usb 5-1 SuperSpeed 0e8d:7961; Bluetooth hci1 -110 timeouts (7854-7858); [7870-7903]
+  "device not accepting address 2, error -62" x4 WHILE the WiFi probe was still running;
+  [7903] "mt7921u: probe of 5-1:1.3 failed with error -5" + disconnect. No WiFi firmware
+  version line ever printed (the WiFi side never got as far as firmware load).
+- Pattern in all 3 tries: Bluetooth half (btusb + btmtk) times out (-110) -> the whole chip
+  resets/drops -> WiFi probe -5. HYPOTHESIS: btusb's MediaTek command-timeout handling resets
+  the shared chip and kills the WiFi probe. Stormy does NOT use the Alfa's Bluetooth (onboard
+  BT = hci0 via hci_uart; btusb/btmtk loaded only for the Alfa, use count 0; no modprobe.d
+  rules for btusb/mt79 today).
+- Proposed test (asked the user): /etc/modprobe.d/blacklist-btusb-alfa.conf "blacklist btusb",
+  modprobe -r btusb btmtk, replug the Alfa. Reversible: delete the file.
