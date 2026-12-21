@@ -51,3 +51,16 @@ notes/NOTES-2026-12-20-nvme-not-detected.md. Incremental crash-guard note.
 - Stormy 40-pin header (good board): headlights 11 (GPIO 17), beacon 15 (GPIO 22), RoboClaw TX 32
   / RX 33 / GND 34 (+ whatever else was already on the header). Fan = the board's FAN socket.
   context.txt still describes the BAD board (serial ...3edb, fan on pins 2/30) -> fix at close.
+
+## Pushed + context.txt (user OK, ~18:45)
+- RoboClaw on ttyAMA4 PROVEN (wheels drive) -> pushed from Stormy: articubot_one exploration
+  3e8592e..ce445c5; roboclaw_driver local/stingray-v2 cf2688e..b682aa6 (to the JHPHELAN fork
+  origin, NOT upstream).
+- Stormy fan (good board, own FAN socket): pwm1 75 = 3090 RPM at 57.6 C (auto); EXT5V 5.04 V,
+  throttled 0x0.
+- context.txt: Pi 5 block -> board 8998fe back on Stormy, bad board out of service, stack, LED
+  states (X1001 ON / EN600 off = working), link-down causes, fan auto in its socket, 52Pi 5.04 V,
+  header map (headlights 11, beacon 15, RoboClaw 32/33/34) + the debug/gpio check; RoboClaw
+  "NOT YET DRIVEN" -> PROVEN + pushed commits; eth0 = .71 (Deco reservation on this board's MAC).
+- AUDACITY now has NO Pi 5 (its context.txt still says board 8998fe + .54/.71) -> asked the user
+  before editing it.

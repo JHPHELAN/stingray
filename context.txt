@@ -14,16 +14,23 @@ SCOPE of this file: context.txt holds ONLY stable facts -- hardware, software,
 
 computer name ubuntu@Stingray
 familiar name Stormy the Stingray
-Raspberry Pi 5b 8GB -- since the 2026-12-18 board swap = the spare board serial 8f731bd2058f3edb
-  (DEAD header pins 8/10 = GPIO 14/15 AND a DEAD FAN header); Stormy's old good board
-  (8998fe4546fdecc1) went to AUDACITY. Stack (bottom->top): 52Pi power board, Pi 5, Geekworm
-  X1001 + Ediloca EN600 NVMe (boots /dev/nvme0n1p2; EEPROM BOOT_ORDER 0xf416, PCIE_PROBE=1,
-  PSU_MAX_CURRENT=5000). X1001 blue LED = NVMe powered; no LED + "failed to open device 'nvme'"
-  = bad/badly seated PCIe ribbon (fixed 12-18 with a fresh ribbon + restack).
-  Cooling: Active Cooler; the FAN header is dead, so the fan is spliced to 40-pin header pin 2
-  (5 V) + pin 30 (GND) = ALWAYS ON, full speed. config.txt [pi5] has dtparam=cooling_fan=on
-  (harmless; Ubuntu's DTB left the fan disabled because no fan was detected on the header).
-  40-pin header use: RoboClaw TX 32 / RX 33 / GND 34; fan 2 / 30.
+Raspberry Pi 5b 8GB -- board serial 8998fe4546fdecc1 (Stormy's original good board; it was on
+  AUDACITY 12-18..12-20 and came back 2026-12-20). The spare board 8f731bd2058f3edb (DEAD header
+  pins 8/10 = GPIO 14/15, DEAD FAN header, and on 12-20 stopped booting) is OUT OF SERVICE
+  pending a bare bench test (HDMI diagnostic screen, nothing attached).
+  Stack (bottom->top): 52Pi power board, Pi 5, Geekworm X1001 + Ediloca EN600 NVMe (boots
+  /dev/nvme0n1p2; EEPROM BOOT_ORDER 0xf416, PCIE_PROBE=1, PSU_MAX_CURRENT=5000). Working state
+  = X1001 LED ON, EN600 LED off. "failed to open device 'nvme'" / dmesg "1000110000.pcie: link
+  down" = no PCIe link: ribbon seating (fixed 12-18 with a fresh ribbon + restack) or a dead SSD
+  (a blank SSD is still detected; test a suspect SSD in a USB-NVMe adapter).
+  Cooling: Active Cooler in the board's FAN socket, automatic (pwm-fan: on at 50 C, steps 60 /
+  67.5 / 75 C; e.g. 3090 RPM at 57.6 C). config.txt [pi5] dtparam=cooling_fan=on (added 12-18;
+  keep -- Ubuntu's DTB leaves the fan disabled if the firmware doesn't detect one).
+  Power: EXT5V ~5.04 V from the 52Pi board, throttled 0x0 (12-20).
+  40-pin header: headlights pin 11 (GPIO 17), amber beacon pin 15 (GPIO 22) -- both via direct
+  IRLZ44N MOSFETs, active-high (articubot_one robots/stingray/config/indicators.yaml);
+  RoboClaw TX 32 / RX 33 / GND 34 (uart4). Check the beacon line with
+  `sudo cat /sys/kernel/debug/gpio` (GPIO22 "lg" out hi/lo while indicators_node runs).
 Ubuntu 24.04
 ROS2 jazzy
 Git repositories (2 separate GitHub repos, both owned by JHPHELAN):
@@ -117,7 +124,8 @@ Session rituals:
       Serial: /dev/ttyAMA4 since the 2026-12-18 board swap (config.txt [pi5] dtoverlay=uart4-pi5 =
       GPIO 12/13; Pi TX pin 32 -> RoboClaw S1, Pi RX pin 33 <- S2, GND pin 34). device_name
       "/dev/ttyAMA4" in BOTH yamls (line 11). (/dev/ttyAMA0 still exists = uart0 on the dead pins
-      8/10; unused.) NOT YET DRIVEN on ttyAMA4 as of 12-19 -- run the RoboClaw preflight first.
+      8/10; unused.) PROVEN 2026-12-20 (wheels drive on ttyAMA4, good board). Pushed:
+      articubot_one exploration ce445c5, roboclaw_driver local/stingray-v2 b682aa6.
       See notes/NOTES-2026-12-14-pi5-board-swap-prep.md + NOTES-2026-12-18-pi5-board-swap-nvme.md.
       Batteries HOT-SWAP (no Pi reboot). To swap mid-session, stop the stack first, then "kidnap"
       (lift/move) the robot; re-dock before relaunching (a move while rtabmap runs isn't in odom).
@@ -438,7 +446,8 @@ Network:
       2026-12-19, kept as a spare. Roll back = restore ~/claude-probe/swap-backup/
       {10-wlxUSB.link,wifi-watchdog.sh}.20261219, Deco .66 -> its MAC, plug it in, reboot.
     Fallback: Ethernet, available when in drydock (use for risky WiFi/driver changes). eth0 is
-      plain DHCP since the board swap (netplan matched by NAME, not MAC); was .73, then .60, .69.
+      DHCP by board MAC (netplan matched by NAME, not MAC): board 8998fe eth0 2c:cf:67:96:ac:b2
+      = 192.168.68.71 (Deco reservation, made while the board was AUDACITY's).
     Pi 5 built-in wlan0 = cold-standby fallback at a STATIC 192.168.68.96 set on Stormy itself
       (NM connection netplan-wlan0-H0bb1tH0l3, ipv4 manual; netplan metric 300) -- NOT a Deco
       reservation, never shown in the Deco client list. Deco can only reserve .50-.79.
