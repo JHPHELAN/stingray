@@ -72,3 +72,6 @@ notes/NOTES-2026-12-20-nvme-not-detected.md. Incremental crash-guard note.
 - Last test: bootloader recovery SD (Raspberry Pi Imager -> Misc utility images -> Bootloader
   (Pi 5 family)) on a SPARE card. Success = rapid green flashing + green HDMI screen. If nothing
   -> the board is dead (hardware).
+- RESULT: recovery SD did nothing (no green, no green screen) -> board 8f731bd2058f3edb is DEAD.
+  History: dead pins 8/10 (before 12-14), dead FAN header (12-18), wouldn't boot with the fan
+  spliced to pins 2/30, then not at all (12-20). AUDACITY needs a NEW Pi 5.

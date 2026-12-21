@@ -16,8 +16,8 @@ computer name ubuntu@Stingray
 familiar name Stormy the Stingray
 Raspberry Pi 5b 8GB -- board serial 8998fe4546fdecc1 (Stormy's original good board; it was on
   AUDACITY 12-18..12-20 and came back 2026-12-20). The spare board 8f731bd2058f3edb (DEAD header
-  pins 8/10 = GPIO 14/15, DEAD FAN header, and on 12-20 stopped booting) is OUT OF SERVICE
-  pending a bare bench test (HDMI diagnostic screen, nothing attached).
+  pins 8/10 = GPIO 14/15, DEAD FAN header, and on 12-20 stopped booting) is DEAD (bench test
+  12-20: red LED only, no green, no HDMI, bootloader recovery SD no response).
   Stack (bottom->top): 52Pi power board, Pi 5, Geekworm X1001 + Ediloca EN600 NVMe (boots
   /dev/nvme0n1p2; EEPROM BOOT_ORDER 0xf416, PCIE_PROBE=1, PSU_MAX_CURRENT=5000). Working state
   = X1001 LED ON, EN600 LED off. "failed to open device 'nvme'" / dmesg "1000110000.pcie: link
