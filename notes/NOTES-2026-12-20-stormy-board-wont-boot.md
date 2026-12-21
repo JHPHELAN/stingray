@@ -64,3 +64,11 @@ notes/NOTES-2026-12-20-nvme-not-detected.md. Incremental crash-guard note.
   "NOT YET DRIVEN" -> PROVEN + pushed commits; eth0 = .71 (Deco reservation on this board's MAC).
 - AUDACITY now has NO Pi 5 (its context.txt still says board 8998fe + .54/.71) -> asked the user
   before editing it.
+
+## Bench test of the bad board (8f731bd2058f3edb), ~19:30
+- Bare board, official 27 W PSU, HDMI monitor, no fan/keyboard/mouse/SD: RED LED steady, no
+  green at all, no HDMI picture (a healthy Pi 5 flashes green + shows the bootloader screen even
+  with no SD). Power button press: no change.
+- Last test: bootloader recovery SD (Raspberry Pi Imager -> Misc utility images -> Bootloader
+  (Pi 5 family)) on a SPARE card. Success = rapid green flashing + green HDMI screen. If nothing
+  -> the board is dead (hardware).
